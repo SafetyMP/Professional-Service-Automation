@@ -8,6 +8,14 @@ A consulting firm can finish work before it can bill for it. The delivery manage
 
 The billing kernel calculates the available contract value from accepted progress, issued invoices and amounts reserved on open drafts. Its time-based workflow tracks approved work as unbilled until an invoice is issued. People authorize the bill and verify payment. [SafetyMP portfolio](https://github.com/SafetyMP/SafetyMP)
 
+## Lean verification
+
+Finance can check how an invoice affects the register at each lifecycle status. The billing kernel reads Lean’s classification of DRAFT as reserved and SENT or PAID as realized. Lean proves that every ledger of nonnegative integer-cent subtotals partitions exactly into reserved and realized value, that issuing moves the reservation to realized value and that payment preserves that value. The application uses the generated classification in reporting and the Friday billing review. [Proof and generator](formal/InvoiceLedger.lean) · [Billing kernel](lib/billing/realization.ts) · [Kernel tests](tests/contract-billing.test.ts)
+
+The mathematical ledger uses exact integer cents. The application’s JavaScript rounding, database transactions, concurrent issuance and confirmation of actual payment require their own checks.
+
+With Elan installed, run `npm run verify:lean` from the repository root. CI uses the version in `lean-toolchain` to check the proofs and compare the generated runtime table byte for byte. After a policy change, run `lean --run formal/InvoiceLedger.lean --write` and review the table diff.
+
 ## Try the Friday billing review
 
 A consulting team promised a $60,000 warehouse redesign, billed as the client signs off on the work. A new sign-off has reached the delivery manager. The project accountant has $6,000 on an open draft. The client’s payables clerk needs an invoice they can match to the order.

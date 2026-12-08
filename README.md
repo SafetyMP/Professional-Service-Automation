@@ -12,7 +12,7 @@ The billing kernel calculates the available contract value from accepted progres
 
 Finance can check how an invoice affects the register at each lifecycle status. The billing kernel reads Lean’s classification of DRAFT as reserved and SENT or PAID as realized. Lean proves that every ledger of nonnegative integer-cent subtotals partitions exactly into reserved and realized value, that issuing moves the reservation to realized value and that payment preserves that value. The application uses the generated classification in reporting and the Friday billing review. [Proof and generator](formal/InvoiceLedger.lean) · [Billing kernel](lib/billing/realization.ts) · [Kernel tests](tests/contract-billing.test.ts)
 
-The mathematical ledger uses exact integer cents. The application’s JavaScript rounding, database transactions, concurrent issuance and confirmation of actual payment require their own checks.
+The draft writer rounds each line to cents before summing the invoice subtotal. The CI command `npm run verify:posting` passes the actual posting adapter’s results to Lean for positive and negative inputs, every subcent remainder, and the storage boundary. Two half-cent charges post as two cents. Database isolation, existing posted records, other JavaScript currency calculations, and confirmation of actual payment require separate evidence. [Posting check](formal/InvoicePosting.lean)
 
 With Elan installed, run `npm run verify:lean` from the repository root. CI uses the version in `lean-toolchain` to check the proofs and compare the generated runtime table byte for byte. After a policy change, run `lean --run formal/InvoiceLedger.lean --write` and review the table diff.
 

@@ -28,6 +28,7 @@
   },
   "packageManager": "npm@10.9.2",
   "scripts": {
+    "verify:posting": "tsx scripts/verify-invoice-posting.ts",
     "verify:lean": "lean -DwarningAsError=true --run formal/InvoiceLedger.lean",
     "dev": "prisma generate && next dev",
     "build": "next build",

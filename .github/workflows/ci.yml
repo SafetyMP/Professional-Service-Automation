@@ -48,6 +48,12 @@ jobs:
 
       - run: npm ci
 
+      - name: Reconcile posted invoice cents with Lean
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan
+          npm run verify:posting
+
       - name: Setup database
         env:
           PGPASSWORD: postgres

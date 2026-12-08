@@ -47,7 +47,7 @@
 
 ## Rounding
 
-- Store amounts as Decimal(12,2)
+- The draft writer rounds each line amount to Decimal(12,2), rounding half-cent ties away from zero. The invoice subtotal equals the sum of these posted line amounts. For example, two $0.005 charges produce two $0.01 lines and a $0.02 subtotal.
 - Display two decimal places in UI and CSV export
 
 ## Invoice lifecycle

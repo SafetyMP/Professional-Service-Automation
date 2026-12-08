@@ -1,3 +1,4 @@
+import { prepareInvoicePosting } from "./posting";
 import { Decimal } from "@prisma/client/runtime/client";
 import type { BillingModel, Prisma } from "@prisma/client";
 import { formatExpenseInvoiceDescription } from "@/lib/expenses/service";
@@ -266,10 +267,7 @@ async function createDraftInvoiceRecord(
     select: { nextInvoiceNumber: true },
   });
   const invoiceNumber = formatInvoiceNumber(issued.nextInvoiceNumber);
-  const subtotal = params.lines.reduce(
-    (sum, line) => sum.add(line.amount),
-    new Decimal(0),
-  );
+  const { lines, subtotal } = prepareInvoicePosting(params.lines);
 
   const issueDate = new Date();
   const dueDate = new Date();
@@ -286,7 +284,7 @@ async function createDraftInvoiceRecord(
       dueDate,
       subtotal,
       lines: {
-        create: params.lines.map((line) => ({
+        create: lines.map((line) => ({
           organizationId: params.organizationId,
           timeEntryId: line.timeEntryId,
           expenseEntryId: line.expenseEntryId,

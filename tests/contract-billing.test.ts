@@ -6,6 +6,7 @@ import {
 } from "@/lib/billing/contract-billing";
 import {
   countsAsUnbilledWip,
+  invoiceLedgerTotals,
   milestoneStatusAfter,
   sourceStatusesFor,
   sumCommittedInvoiceSubtotals,
@@ -13,6 +14,18 @@ import {
   timeExpenseBillingStatus,
   transitionSource,
 } from "@/lib/billing/realization";
+
+describe("invoice ledger partition", () => {
+  it("moves a draft from reserved to realized while preserving the committed total", () => {
+    const prior = { status: "PAID", subtotal: 12.34 } as const;
+    expect(invoiceLedgerTotals([prior, { status: "DRAFT", subtotal: 56.78 }])).toEqual({
+      committed: 69.12, realized: 12.34, reserved: 56.78,
+    });
+    expect(invoiceLedgerTotals([prior, { status: "SENT", subtotal: 56.78 }])).toEqual({
+      committed: 69.12, realized: 69.12, reserved: 0,
+    });
+  });
+});
 
 describe("computeProgressBillAmount", () => {
   it("bills incremental progress on a fixed fee", () => {

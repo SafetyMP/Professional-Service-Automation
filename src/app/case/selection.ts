@@ -1,5 +1,5 @@
 import { computeProgressBillAmount } from "@/lib/billing/contract-billing";
-import { sumCommittedInvoiceSubtotals, sumRealizedInvoiceSubtotals, type InvoiceLifecycleStatus } from "@/lib/billing/realization";
+import { invoiceLedgerTotals, type InvoiceLifecycleStatus } from "@/lib/billing/realization";
 
 export const choices = {
   spreadsheet: "Retain the spreadsheet",
@@ -64,10 +64,8 @@ export function caseHref(path: string, selection: CaseSelection) {
 export function billingSnapshot(progress: CaseSelection["progress"], treatment: CaseSelection["treatment"]) {
   const invoices: { status: InvoiceLifecycleStatus; subtotal: number }[] = [priorBill];
   if (treatment !== "void") invoices.push({ status: treatment === "issue" ? "SENT" : "DRAFT", subtotal: draftAmount });
-  const committed = sumCommittedInvoiceSubtotals(invoices);
-  const issued = sumRealizedInvoiceSubtotals(invoices);
+  const { committed, realized: issued, reserved } = invoiceLedgerTotals(invoices);
   const accepted = contract * progress / 100;
-  const reserved = committed - issued;
   const available = computeProgressBillAmount(contract, committed, progress);
   return { accepted, issued, reserved, available };
 }

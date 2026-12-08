@@ -1,5 +1,7 @@
 import { roundCurrency } from "@/lib/billing/contract-billing";
 
+import { invoiceSubtotalClass } from "./invoice-ledger.generated";
+
 export type InvoiceLifecycleStatus = "DRAFT" | "SENT" | "PAID";
 
 export type RealizationStep = "draft" | "issue" | "void";
@@ -28,24 +30,34 @@ export function countsAsUnbilledWip(source: BillableSource): boolean {
 }
 
 export function isRealizedInvoiceStatus(status: InvoiceLifecycleStatus): boolean {
-  return status === "SENT" || status === "PAID";
+  return invoiceSubtotalClass[status] === "realized";
 }
 
-export function sumRealizedInvoiceSubtotals(
-  invoices: Array<{ status: InvoiceLifecycleStatus; subtotal: number }>,
-): number {
-  return roundCurrency(
-    invoices
-      .filter((invoice) => isRealizedInvoiceStatus(invoice.status))
-      .reduce((sum, invoice) => sum + invoice.subtotal, 0),
-  );
+type InvoiceSubtotal = { status: InvoiceLifecycleStatus; subtotal: number };
+
+/** Open drafts reserve capacity until issuance moves their value into the realized balance. */
+export function invoiceLedgerTotals(invoices: InvoiceSubtotal[]) {
+  let committed = 0;
+  let realized = 0;
+  let reserved = 0;
+  for (const invoice of invoices) {
+    committed += invoice.subtotal;
+    if (isRealizedInvoiceStatus(invoice.status)) realized += invoice.subtotal;
+    else reserved += invoice.subtotal;
+  }
+  return {
+    committed: roundCurrency(committed),
+    realized: roundCurrency(realized),
+    reserved: roundCurrency(reserved),
+  };
 }
 
-/** Issued invoices plus open drafts. Drafts reserve contract capacity without realizing it. */
-export function sumCommittedInvoiceSubtotals(
-  invoices: Array<{ status: InvoiceLifecycleStatus; subtotal: number }>,
-): number {
-  return roundCurrency(invoices.reduce((sum, invoice) => sum + invoice.subtotal, 0));
+export function sumRealizedInvoiceSubtotals(invoices: InvoiceSubtotal[]): number {
+  return invoiceLedgerTotals(invoices).realized;
+}
+
+export function sumCommittedInvoiceSubtotals(invoices: InvoiceSubtotal[]): number {
+  return invoiceLedgerTotals(invoices).committed;
 }
 
 function holdSourceOnDraft(source: BillableSource): BillableSource {

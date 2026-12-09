@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import { Client } from "pg";
+import { generateDraftInvoice } from "@/lib/billing/service";
+import { prisma } from "@/lib/db/prisma";
+import { withOrgContext } from "@/lib/tenancy/with-org-context";
+
+async function checkConcurrentReservations() {
+  const org = randomUUID();
+  const email = `reservation-${org}@example.test`;
+  const { project, user } = await withOrgContext(org, async (tx) => {
+    await tx.organization.create({ data: { id: org, slug: org, name: "Reservation fixture" } });
+    await tx.$executeRaw`SELECT set_config('app.login_email', ${email}, true)`;
+    const user = await tx.user.create({ data: { email, name: "Test", passwordHash: "unused" } });
+    const client = await tx.client.create({ data: { organizationId: org, name: "Test" } });
+    const project = await tx.project.create({
+      data: { organizationId: org, clientId: client.id, name: "Test", billingModel: "FIXED_FEE", contractAmount: 100 },
+    });
+    return { project, user };
+  });
+
+  const gate = new Client({ connectionString: process.env.DATABASE_URL });
+  await gate.connect();
+  try {
+    await gate.query("BEGIN");
+    await gate.query("SELECT set_config('app.current_org_id', $1, true)", [org]);
+    // Hold the shared invoice counter. Without the fix both writers can read
+    // zero committed value, then queue on this counter and post $75 apiece.
+    await gate.query('SELECT id FROM "Organization" WHERE id = $1 FOR UPDATE', [org]);
+    const submit = () => generateDraftInvoice(org, user.id, { projectId: project.id, amount: 75 });
+    const outcomes = Promise.allSettled([submit(), submit()]);
+    try {
+      const deadline = Date.now() + 3500;
+      while (true) {
+        await gate.query("SELECT pg_stat_clear_snapshot()");
+        const { rows } = await gate.query(`
+          WITH RECURSIVE blocked(pid) AS (
+            SELECT pg_backend_pid()
+            UNION
+            SELECT a.pid FROM pg_stat_activity a JOIN blocked b ON b.pid = ANY(pg_blocking_pids(a.pid))
+          ) SELECT count(*) - 1 AS waiters FROM blocked
+        `);
+        if (Number(rows[0].waiters) === 2) break;
+        assert(Date.now() < deadline, "Both invoice writers must overlap before the counter is released");
+        await delay(20);
+      }
+    } finally {
+      await gate.query("ROLLBACK");
+    }
+    const results = await outcomes;
+    assert.equal(results.filter(r => r.status === "fulfilled").length, 1);
+    const rejected = results.find(r => r.status === "rejected");
+    assert(rejected?.status === "rejected" && rejected.reason instanceof Error);
+    assert.match(rejected.reason.message, /remaining contract balance/);
+
+    await generateDraftInvoice(org, user.id, { projectId: project.id, percentComplete: 100 });
+    const rows = await withOrgContext(org, tx => tx.invoice.findMany({
+      where: { organizationId: org, projectId: project.id }, orderBy: { invoiceNumber: "asc" },
+    }));
+    assert.deepEqual(rows.map(row => row.subtotal.toFixed(2)), ["75.00", "25.00"]);
+  } finally {
+    await gate.end();
+    await withOrgContext(org, async tx => {
+      await tx.invoice.deleteMany({ where: { projectId: project.id } });
+      await tx.project.delete({ where: { id: project.id } });
+      await tx.organization.delete({ where: { id: org } });
+      await tx.$executeRaw`SELECT set_config('app.login_email', ${email}, true)`;
+      await tx.user.delete({ where: { id: user.id } });
+    });
+  }
+}
+
+checkConcurrentReservations()
+  .then(() => console.log("Concurrent drafts stayed within the contract ceiling"))
+  .catch(error => { console.error(error); process.exitCode = 1; })
+  .finally(() => prisma.$disconnect());

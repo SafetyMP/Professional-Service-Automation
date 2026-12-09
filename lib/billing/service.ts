@@ -1,3 +1,4 @@
+import { reservationFits } from "./contract-reservation.generated";
 import { prepareInvoicePosting } from "./posting";
 import { Decimal } from "@prisma/client/runtime/client";
 import type { BillingModel, Prisma } from "@prisma/client";
@@ -16,7 +17,6 @@ import {
 } from "@/lib/billing/milestone-billing";
 import {
   sourceStatusesFor,
-  sumCommittedInvoiceSubtotals,
   sumRealizedInvoiceSubtotals,
   type InvoiceLifecycleStatus,
   type RealizationStep,
@@ -384,6 +384,11 @@ export async function generateDraftInvoice(
   return generateTimeAndMaterialsDraftInvoice(organizationId, userId, params);
 }
 
+// Contract ceilings, persisted subtotals and resolved draft amounts have cent scale.
+function cents(amount: Decimal): bigint {
+  return BigInt(amount.toFixed(2).replace(".", ""));
+}
+
 export async function generateContractDraftInvoice(
   organizationId: string,
   userId: string,
@@ -396,23 +401,26 @@ export async function generateContractDraftInvoice(
   },
 ) {
   return withOrgContext(organizationId, async (tx) => {
-    const project = await tx.project.findFirst({
-      where: { id: params.projectId, organizationId },
-      include: { client: true },
-    });
+    // Serialize reservations on the project before reading committed invoices.
+    // READ COMMITTED gives the subsequent aggregate a fresh snapshot after any wait.
+    const [project] = await tx.$queryRaw<
+      Array<{ id: string; clientId: string; name: string; contractAmount: Decimal | null; billingModel: BillingModel }>
+    >`SELECT id, "clientId", name, "contractAmount", "billingModel" FROM "Project"
+       WHERE id = ${params.projectId} AND "organizationId" = ${organizationId}
+       FOR NO KEY UPDATE`;
     if (!project) throw new Error("Project not found");
+    if (project.billingModel !== params.billingModel) throw new Error("Project billing model changed");
 
-    const invoices = await tx.invoice.findMany({
+    const invoices = await tx.invoice.aggregate({
       where: { organizationId, projectId: project.id },
-      select: { status: true, subtotal: true },
+      _sum: { subtotal: true },
     });
-    const committedTotal = sumCommittedInvoiceSubtotals(invoiceSubtotalRows(invoices));
-    const contractAmount =
-      project.contractAmount != null ? Number(project.contractAmount) : null;
+    const committed = invoices._sum.subtotal ?? new Decimal(0);
+    const contractAmount = project.contractAmount?.toNumber() ?? null;
 
     const amount = resolveContractInvoiceAmount({
       contractAmount,
-      invoicedTotal: committedTotal,
+      invoicedTotal: committed.toNumber(),
       amount: params.amount,
       percentComplete: params.percentComplete,
       defaultAmount:
@@ -423,6 +431,12 @@ export async function generateContractDraftInvoice(
 
     if (amount <= 0) {
       throw new Error("No billable contract amount for this invoice");
+    }
+
+    const draftAmount = new Decimal(amount);
+    if (project.contractAmount?.greaterThan(0) &&
+        !reservationFits(cents(project.contractAmount), cents(committed), cents(draftAmount))) {
+      throw new Error("Invoice amount exceeds remaining contract balance");
     }
 
     const description =
@@ -441,8 +455,8 @@ export async function generateContractDraftInvoice(
         {
           description,
           quantity: new Decimal(1),
-          unitRate: new Decimal(amount),
-          amount: new Decimal(amount),
+          unitRate: draftAmount,
+          amount: draftAmount,
         },
       ],
       metadata: {

@@ -19,6 +19,7 @@
 
 - Project `billingModel = FIXED_FEE` with optional `contractAmount` (total contract value)
 - Invoice by dollar amount or `% complete` (progress billing)
+- The [Lean earnings model](../../formal/ProgressBilling.lean) computes earned cents using the supplied decimal percentage. Half a cent rounds up before the writer deducts the signed committed register. Actual progress still requires project evidence.
 - Progress amount = `contractAmount × percentComplete / 100 − already committed`
 - Committed amount is issued invoices plus open drafts. Drafts hold capacity and do not count as realized revenue
 - Single invoice line; does not mark time/expense entries as invoiced

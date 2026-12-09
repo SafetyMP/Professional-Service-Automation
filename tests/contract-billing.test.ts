@@ -28,6 +28,20 @@ describe("invoice ledger partition", () => {
 });
 
 describe("computeProgressBillAmount", () => {
+  it("rounds cumulative earned cents before deducting earlier invoices", () => {
+    expect(computeProgressBillAmount(2.01, 0, 50)).toBe(1.01);
+    expect(computeProgressBillAmount(2.01, 1.01, 50)).toBe(0);
+    expect(computeProgressBillAmount(2.01, -0.01, 50)).toBe(1.02);
+    expect(computeProgressBillAmount(4.02, 0, 24.999)).toBe(1);
+    expect(computeProgressBillAmount(4.02, 0, 25.001)).toBe(1.01);
+    expect(computeProgressBillAmount(100, 0, 1e-7)).toBe(0);
+    for (const percentComplete of [-1, 101, NaN, Infinity]) {
+      expect(() => resolveContractInvoiceAmount({
+        contractAmount: 100, invoicedTotal: 0, percentComplete, amount: 10,
+      })).toThrow("Percent complete must be between 0 and 100");
+    }
+  });
+
   it("bills incremental progress on a fixed fee", () => {
     expect(computeProgressBillAmount(100000, 0, 25)).toBe(25000);
     expect(computeProgressBillAmount(100000, 25000, 50)).toBe(25000);

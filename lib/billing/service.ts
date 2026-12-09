@@ -441,8 +441,8 @@ export async function generateContractDraftInvoice(
     const contractAmount = project.contractAmount?.toNumber() ?? null;
 
     const amount = resolveContractInvoiceAmount({
-      contractAmount,
-      invoicedTotal: committed.toNumber(),
+      contractAmount: project.contractAmount?.toString() ?? null,
+      invoicedTotal: committed.toString(),
       amount: params.amount,
       percentComplete: params.percentComplete,
       defaultAmount:

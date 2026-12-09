@@ -84,6 +84,19 @@ async function checkConcurrentReservations() {
     assert(dispatch.status === "rejected" && dispatch.reason instanceof Error);
     assert.match(dispatch.reason.message, /Project billing model changed/);
     assert.equal(await withOrgContext(org, tx => tx.invoice.count({ where: { projectId: project.id } })), 2);
+
+    // $256.03 at 50% earns $128.015, rounded to $128.02. Earlier drafts
+    // have already reserved $100.00 under this same project lock.
+    await withOrgContext(org, tx => tx.project.update({
+      where: { id: project.id }, data: { contractAmount: 256.03 },
+    }));
+    await generateDraftInvoice(org, user.id, { projectId: project.id, percentComplete: 50 });
+    const progress = await withOrgContext(org, tx => tx.invoice.findFirstOrThrow({
+      where: { projectId: project.id }, orderBy: { invoiceNumber: "desc" }, include: { lines: true },
+    }));
+    assert.equal(progress.subtotal.toFixed(2), "28.02");
+    assert.equal(progress.lines[0].amount.toFixed(2), "28.02");
+    await assert.rejects(generateDraftInvoice(org, user.id, { projectId: project.id, percentComplete: 50 }), /No billable/);
   } finally {
     await gate.end();
     await withOrgContext(org, async tx => {

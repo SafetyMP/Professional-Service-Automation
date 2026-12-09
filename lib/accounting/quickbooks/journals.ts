@@ -1,5 +1,5 @@
+import { invoiceJournalPostings, providerAmount, type JournalInvoice } from "@/lib/billing/service";
 import type { ChartOfAccounts } from "@/lib/settings/accounting";
-import { splitInvoiceRevenue, type JournalInvoice } from "@/lib/billing/accounting-export";
 
 type QuickBooksJournalLine = {
   DetailType: "JournalEntryLineDetail";
@@ -18,11 +18,6 @@ export type QuickBooksJournalEntry = {
   Line: QuickBooksJournalLine[];
 };
 
-function accountRef(accounts: ChartOfAccounts, name: string, code: string | null) {
-  const value = code?.trim() || name;
-  return { value, name };
-}
-
 function formatTxnDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
@@ -31,51 +26,15 @@ export function invoiceToQuickBooksJournalEntry(
   invoice: JournalInvoice,
   accounts: ChartOfAccounts,
 ): QuickBooksJournalEntry {
-  const subtotal = Number(invoice.subtotal.toString());
-  const { timeRevenue, expenseRevenue } = splitInvoiceRevenue(invoice.lines);
-  const lines: QuickBooksJournalLine[] = [
-    {
-      DetailType: "JournalEntryLineDetail",
-      Amount: subtotal,
-      Description: `${invoice.clientName} receivable`,
-      JournalEntryLineDetail: {
-        PostingType: "Debit",
-        AccountRef: accountRef(accounts, accounts.arAccountName, accounts.arAccountCode),
-      },
+  const lines: QuickBooksJournalLine[] = invoiceJournalPostings(invoice, accounts).map(posting => ({
+    DetailType: "JournalEntryLineDetail",
+    Amount: providerAmount(posting.amount),
+    Description: posting.description,
+    JournalEntryLineDetail: {
+      PostingType: posting.side,
+      AccountRef: { value: posting.code?.trim() || posting.account, name: posting.account },
     },
-  ];
-
-  if (timeRevenue > 0) {
-    lines.push({
-      DetailType: "JournalEntryLineDetail",
-      Amount: timeRevenue,
-      Description: "Professional services",
-      JournalEntryLineDetail: {
-        PostingType: "Credit",
-        AccountRef: accountRef(
-          accounts,
-          accounts.serviceRevenueAccount,
-          accounts.serviceRevenueAccountCode,
-        ),
-      },
-    });
-  }
-
-  if (expenseRevenue > 0) {
-    lines.push({
-      DetailType: "JournalEntryLineDetail",
-      Amount: expenseRevenue,
-      Description: "Reimbursable expenses",
-      JournalEntryLineDetail: {
-        PostingType: "Credit",
-        AccountRef: accountRef(
-          accounts,
-          accounts.expenseRevenueAccount,
-          accounts.expenseRevenueAccountCode,
-        ),
-      },
-    });
-  }
+  }));
 
   return {
     DocNumber: invoice.invoiceNumber,

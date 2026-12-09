@@ -24,7 +24,9 @@ Per invoice (issue date):
 2. **Credit** Service Revenue for time, contract, and milestone line amounts
 3. **Credit** Expense Revenue for expense line amounts (`InvoiceLine.expenseEntryId` set)
 
-Debits equal credits per invoice.
+The exporter adds posted line amounts in integer cents and checks the stored subtotal before producing any journal. Credits and reversals post to the opposite side at their absolute amount. A historical invoice whose header and lines disagree remains viewable and shows a reconciliation message. Batch journal exports wait until each included invoice balances.
+
+Lean proves that the signed receivable, service and expense entries balance precisely when the header equals the two revenue totals. Its generated debit/credit mapping drives all three CSV formats and both provider payload builders. Provider acceptance and account configuration require separate evidence. [Journal proof](../../formal/JournalBalance.lean)
 
 ### Xero manual journal CSV
 

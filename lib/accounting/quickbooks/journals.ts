@@ -1,6 +1,5 @@
-import { invoiceJournalPostings, providerAmount } from "@/lib/billing/journal-postings";
+import { invoiceJournalPostings, providerAmount, type JournalInvoice } from "@/lib/billing/service";
 import type { ChartOfAccounts } from "@/lib/settings/accounting";
-import type { JournalInvoice } from "@/lib/billing/accounting-export";
 
 type QuickBooksJournalLine = {
   DetailType: "JournalEntryLineDetail";

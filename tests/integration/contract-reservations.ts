@@ -6,6 +6,23 @@ import { generateDraftInvoice } from "@/lib/billing/service";
 import { prisma } from "@/lib/db/prisma";
 import { withOrgContext } from "@/lib/tenancy/with-org-context";
 
+async function waitForWriters(gate: Client, expected: number) {
+  const deadline = Date.now() + 3500;
+  while (true) {
+    await gate.query("SELECT pg_stat_clear_snapshot()");
+    const { rows } = await gate.query(`
+      WITH RECURSIVE blocked(pid) AS (
+        SELECT pg_backend_pid()
+        UNION
+        SELECT a.pid FROM pg_stat_activity a JOIN blocked b ON b.pid = ANY(pg_blocking_pids(a.pid))
+      ) SELECT count(*) - 1 AS waiters FROM blocked
+    `);
+    if (Number(rows[0].waiters) === expected) return;
+    assert(Date.now() < deadline, `Expected ${expected} blocked invoice writers`);
+    await delay(20);
+  }
+}
+
 async function checkConcurrentReservations() {
   const org = randomUUID();
   const email = `reservation-${org}@example.test`;
@@ -31,20 +48,7 @@ async function checkConcurrentReservations() {
     const submit = () => generateDraftInvoice(org, user.id, { projectId: project.id, amount: 75 });
     const outcomes = Promise.allSettled([submit(), submit()]);
     try {
-      const deadline = Date.now() + 3500;
-      while (true) {
-        await gate.query("SELECT pg_stat_clear_snapshot()");
-        const { rows } = await gate.query(`
-          WITH RECURSIVE blocked(pid) AS (
-            SELECT pg_backend_pid()
-            UNION
-            SELECT a.pid FROM pg_stat_activity a JOIN blocked b ON b.pid = ANY(pg_blocking_pids(a.pid))
-          ) SELECT count(*) - 1 AS waiters FROM blocked
-        `);
-        if (Number(rows[0].waiters) === 2) break;
-        assert(Date.now() < deadline, "Both invoice writers must overlap before the counter is released");
-        await delay(20);
-      }
+      await waitForWriters(gate, 2);
     } finally {
       await gate.query("ROLLBACK");
     }
@@ -59,6 +63,27 @@ async function checkConcurrentReservations() {
       where: { organizationId: org, projectId: project.id }, orderBy: { invoiceNumber: "asc" },
     }));
     assert.deepEqual(rows.map(row => row.subtotal.toFixed(2)), ["75.00", "25.00"]);
+
+    await withOrgContext(org, tx => tx.project.update({
+      where: { id: project.id }, data: { billingModel: "TIME_AND_MATERIALS" },
+    }));
+    await gate.query("BEGIN");
+    await gate.query("SELECT set_config('app.current_org_id', $1, true)", [org]);
+    // Dispatch sees the old model until this transaction commits. The writer
+    // must recheck the new model before it can insert any time-based invoice.
+    await gate.query('UPDATE "Project" SET "billingModel" = $1 WHERE id = $2', ["FIXED_FEE", project.id]);
+    const stale = Promise.allSettled([generateDraftInvoice(org, user.id, {
+      projectId: project.id, startDate: new Date("2026-01-01"), endDate: new Date("2026-01-31"),
+    })]);
+    try {
+      await waitForWriters(gate, 1);
+    } finally {
+      await gate.query("COMMIT");
+    }
+    const [dispatch] = await stale;
+    assert(dispatch.status === "rejected" && dispatch.reason instanceof Error);
+    assert.match(dispatch.reason.message, /Project billing model changed/);
+    assert.equal(await withOrgContext(org, tx => tx.invoice.count({ where: { projectId: project.id } })), 2);
   } finally {
     await gate.end();
     await withOrgContext(org, async tx => {

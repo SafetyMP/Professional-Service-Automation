@@ -384,6 +384,32 @@ export async function generateDraftInvoice(
   return generateTimeAndMaterialsDraftInvoice(organizationId, userId, params);
 }
 
+type DraftProject = {
+  id: string;
+  clientId: string;
+  name: string;
+  contractAmount: Decimal | null;
+  billRateOverride: Decimal | null;
+  billingModel: BillingModel;
+};
+
+function withDraftProject<T>(
+  organizationId: string,
+  projectId: string,
+  write: (tx: Prisma.TransactionClient, project: DraftProject) => Promise<T>,
+) {
+  return withOrgContext(organizationId, async tx => {
+    // Lock before rechecking the dispatched model or reading the register. A
+    // model change and every kind of draft must agree on which one came first.
+    const [project] = await tx.$queryRaw<DraftProject[]>`
+      SELECT id, "clientId", name, "contractAmount", "billRateOverride", "billingModel"
+      FROM "Project" WHERE id = ${projectId} AND "organizationId" = ${organizationId}
+      FOR NO KEY UPDATE`;
+    if (!project) throw new Error("Project not found");
+    return write(tx, project);
+  }, "ReadCommitted");
+}
+
 // Contract ceilings, persisted subtotals and resolved draft amounts have cent scale.
 function cents(amount: Decimal): bigint {
   return BigInt(amount.toFixed(2).replace(".", ""));
@@ -400,15 +426,7 @@ export async function generateContractDraftInvoice(
     description?: string;
   },
 ) {
-  return withOrgContext(organizationId, async (tx) => {
-    // Serialize reservations on the project before reading committed invoices.
-    // READ COMMITTED gives the subsequent aggregate a fresh snapshot after any wait.
-    const [project] = await tx.$queryRaw<
-      Array<{ id: string; clientId: string; name: string; contractAmount: Decimal | null; billingModel: BillingModel }>
-    >`SELECT id, "clientId", name, "contractAmount", "billingModel" FROM "Project"
-       WHERE id = ${params.projectId} AND "organizationId" = ${organizationId}
-       FOR NO KEY UPDATE`;
-    if (!project) throw new Error("Project not found");
+  return withDraftProject(organizationId, params.projectId, async (tx, project) => {
     if (project.billingModel !== params.billingModel) throw new Error("Project billing model changed");
 
     const invoices = await tx.invoice.aggregate({
@@ -473,12 +491,7 @@ export async function generateMilestoneDraftInvoice(
   userId: string,
   params: { projectId: string; milestoneId: string },
 ) {
-  return withOrgContext(organizationId, async (tx) => {
-    const project = await tx.project.findFirst({
-      where: { id: params.projectId, organizationId },
-      include: { client: true },
-    });
-    if (!project) throw new Error("Project not found");
+  return withDraftProject(organizationId, params.projectId, async (tx, project) => {
     if (project.billingModel !== "MILESTONE") {
       throw new Error("Project is not configured for milestone billing");
     }
@@ -523,12 +536,8 @@ export async function generateTimeAndMaterialsDraftInvoice(
   userId: string,
   params: { projectId: string; startDate: Date; endDate: Date },
 ) {
-  return withOrgContext(organizationId, async (tx) => {
-    const project = await tx.project.findFirst({
-      where: { id: params.projectId, organizationId },
-      include: { client: true },
-    });
-    if (!project) throw new Error("Project not found");
+  return withDraftProject(organizationId, params.projectId, async (tx, project) => {
+    if (project.billingModel !== "TIME_AND_MATERIALS") throw new Error("Project billing model changed");
 
     const [entries, expenses] = await Promise.all([
       tx.timeEntry.findMany({

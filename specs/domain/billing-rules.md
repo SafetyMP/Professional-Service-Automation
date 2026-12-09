@@ -22,7 +22,7 @@
 - Progress amount = `contractAmount × percentComplete / 100 − already committed`
 - Committed amount is issued invoices plus open drafts. Drafts hold capacity and do not count as realized revenue
 - Single invoice line; does not mark time/expense entries as invoiced
-- Fixed-fee and retainer reservations lock the project row before totaling posted invoices. Competing drafts on the same project read each committed reservation before checking their own amount. For a positive contract ceiling, the writer checks the Lean-generated integer-cent predicate against the exact database register.
+- Every draft writer locks the project and rechecks the billing model selected at dispatch. Fixed-fee and retainer reservations read the register at PostgreSQL read-committed isolation after acquiring the lock. Competing drafts on the same project read each committed reservation before checking their own amount. For a positive contract ceiling, the writer checks the Lean-generated integer-cent predicate against the exact database register.
 - Lean proves that a reservation fits precisely when its amount is within the remaining balance and that two positive drafts cannot each take the entire remaining balance. PostgreSQL provides serialization and the regression exercises the production writer. The proof assumes the supplied ceiling and register. It does not price work, certify progress, or govern later changes to the contract itself.
 
 ### Retainer

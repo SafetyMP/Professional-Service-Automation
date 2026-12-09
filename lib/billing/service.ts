@@ -26,6 +26,7 @@ import {
   exportInvoicesJournalCsv,
   invoiceToJournalCsv,
   invoicesToJournalCsv,
+  journalDownloads,
   type AccountingExportFormat,
   type JournalInvoice,
 } from "@/lib/billing/accounting-export";
@@ -35,6 +36,7 @@ export {
   exportInvoicesJournalCsv,
   invoiceToJournalCsv,
   invoicesToJournalCsv,
+  journalDownloads,
   type AccountingExportFormat,
   type JournalInvoice,
 };

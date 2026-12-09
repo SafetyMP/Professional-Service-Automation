@@ -1,25 +1,16 @@
+import { invoiceJournalPostings, JournalReconciliationError, type JournalInvoice } from "./journal-postings";
+export { splitInvoiceRevenue } from "./journal-postings";
 import {
   DEFAULT_CHART_OF_ACCOUNTS,
   type ChartOfAccounts,
 } from "@/lib/settings/accounting";
 
-export type JournalInvoice = {
-  invoiceNumber: string;
-  issueDate: Date;
-  clientName: string;
-  subtotal: { toString(): string };
-  lines: Array<{
-    amount: { toString(): string };
-    timeEntryId?: string | null;
-    expenseEntryId?: string | null;
-    milestoneId?: string | null;
-  }>;
-};
+export type { JournalInvoice } from "./journal-postings";
 
 export type AccountingExportFormat = "generic" | "xero" | "quickbooks";
 
-function formatJournalAmount(value: number): string {
-  return value.toFixed(2);
+function amountColumns(posting: { side: "Debit" | "Credit"; amount: string }): string {
+  return posting.side === "Debit" ? `${posting.amount},` : `,${posting.amount}`;
 }
 
 function escapeJournalField(value: string): string {
@@ -44,52 +35,16 @@ function formatQuickBooksDate(date: Date): string {
   return `${month}/${day}/${year}`;
 }
 
-export function splitInvoiceRevenue(lines: JournalInvoice["lines"]): {
-  timeRevenue: number;
-  expenseRevenue: number;
-} {
-  let timeRevenue = 0;
-  let expenseRevenue = 0;
-
-  for (const line of lines) {
-    const amount = Number(line.amount.toString());
-    if (line.expenseEntryId) {
-      expenseRevenue += amount;
-    } else {
-      timeRevenue += amount;
-    }
-  }
-
-  return { timeRevenue, expenseRevenue };
-}
-
 export function invoiceToJournalRows(
   invoice: JournalInvoice,
   accounts: ChartOfAccounts = DEFAULT_CHART_OF_ACCOUNTS,
 ): string[] {
   const date = formatIsoDate(invoice.issueDate);
   const reference = invoice.invoiceNumber;
-  const subtotal = Number(invoice.subtotal.toString());
-  const { timeRevenue, expenseRevenue } = splitInvoiceRevenue(invoice.lines);
-  const clientLabel = escapeJournalField(`${reference} ${invoice.clientName}`);
-
-  const rows = [
-    `${date},${escapeJournalField(accounts.arAccountName)},${clientLabel},${formatJournalAmount(subtotal)},,${reference}`,
-  ];
-
-  if (timeRevenue > 0) {
-    rows.push(
-      `${date},${escapeJournalField(accounts.serviceRevenueAccount)},${escapeJournalField(`${reference} professional services`)},,${formatJournalAmount(timeRevenue)},${reference}`,
-    );
-  }
-
-  if (expenseRevenue > 0) {
-    rows.push(
-      `${date},${escapeJournalField(accounts.expenseRevenueAccount)},${escapeJournalField(`${reference} reimbursable expenses`)},,${formatJournalAmount(expenseRevenue)},${reference}`,
-    );
-  }
-
-  return rows;
+  return invoiceJournalPostings(invoice, accounts).map(posting => {
+    const description = posting.role === "receivable" ? invoice.clientName : posting.description.toLowerCase();
+    return `${date},${escapeJournalField(posting.account)},${escapeJournalField(`${reference} ${description}`)},${amountColumns(posting)},${reference}`;
+  });
 }
 
 export function invoiceToJournalCsv(
@@ -116,26 +71,10 @@ export function invoiceToXeroJournalCsv(
   const chart = accounts ?? DEFAULT_CHART_OF_ACCOUNTS;
   const narration = invoice.invoiceNumber;
   const date = formatXeroDate(invoice.issueDate);
-  const subtotal = Number(invoice.subtotal.toString());
-  const { timeRevenue, expenseRevenue } = splitInvoiceRevenue(invoice.lines);
   const header = "*Narration,*Date,*Description,*Account,*TaxType,Debit,Credit";
-
-  const rows = [
-    `${escapeJournalField(narration)},${date},${escapeJournalField(`${invoice.clientName} receivable`)},${escapeJournalField(chart.arAccountName)},Tax Exempt,${formatJournalAmount(subtotal)},`,
-  ];
-
-  if (timeRevenue > 0) {
-    rows.push(
-      `${escapeJournalField(narration)},${date},${escapeJournalField("Professional services")},${escapeJournalField(chart.serviceRevenueAccount)},Tax Exempt,,${formatJournalAmount(timeRevenue)}`,
-    );
-  }
-
-  if (expenseRevenue > 0) {
-    rows.push(
-      `${escapeJournalField(narration)},${date},${escapeJournalField("Reimbursable expenses")},${escapeJournalField(chart.expenseRevenueAccount)},Tax Exempt,,${formatJournalAmount(expenseRevenue)}`,
-    );
-  }
-
+  const rows = invoiceJournalPostings(invoice, chart).map(posting =>
+    `${escapeJournalField(narration)},${date},${escapeJournalField(posting.description)},${escapeJournalField(posting.account)},Tax Exempt,${amountColumns(posting)}`,
+  );
   return [header, ...rows].join("\n");
 }
 
@@ -157,26 +96,11 @@ export function invoiceToQuickBooksJournalCsv(
   const chart = accounts ?? DEFAULT_CHART_OF_ACCOUNTS;
   const journalNo = invoice.invoiceNumber;
   const date = formatQuickBooksDate(invoice.issueDate);
-  const subtotal = Number(invoice.subtotal.toString());
-  const { timeRevenue, expenseRevenue } = splitInvoiceRevenue(invoice.lines);
   const header = "Journal No,Journal Date,Account Name,Debits,Credits,Description,Name";
-
-  const rows = [
-    `${journalNo},${date},${escapeJournalField(chart.arAccountName)},${formatJournalAmount(subtotal)},,${escapeJournalField(`Invoice ${journalNo}`)},${escapeJournalField(invoice.clientName)}`,
-  ];
-
-  if (timeRevenue > 0) {
-    rows.push(
-      `${journalNo},${date},${escapeJournalField(chart.serviceRevenueAccount)},,${formatJournalAmount(timeRevenue)},${escapeJournalField("Professional services")},${escapeJournalField(invoice.clientName)}`,
-    );
-  }
-
-  if (expenseRevenue > 0) {
-    rows.push(
-      `${journalNo},${date},${escapeJournalField(chart.expenseRevenueAccount)},,${formatJournalAmount(expenseRevenue)},${escapeJournalField("Reimbursable expenses")},${escapeJournalField(invoice.clientName)}`,
-    );
-  }
-
+  const rows = invoiceJournalPostings(invoice, chart).map(posting => {
+    const description = posting.role === "receivable" ? `Invoice ${journalNo}` : posting.description;
+    return `${journalNo},${date},${escapeJournalField(posting.account)},${amountColumns(posting)},${escapeJournalField(description)},${escapeJournalField(invoice.clientName)}`;
+  });
   return [header, ...rows].join("\n");
 }
 
@@ -226,5 +150,20 @@ export function exportInvoiceJournalCsv(
       const exhaustive: never = format;
       return exhaustive;
     }
+  }
+}
+
+/** Keep invoice details accessible when historical posted lines require reconciliation. */
+export function journalDownloads(invoices: JournalInvoice[], accounts: ChartOfAccounts) {
+  try {
+    return {
+      journalCsv: exportInvoicesJournalCsv(invoices, "generic", accounts),
+      xeroCsv: exportInvoicesJournalCsv(invoices, "xero", accounts),
+      quickBooksCsv: exportInvoicesJournalCsv(invoices, "quickbooks", accounts),
+      error: null,
+    };
+  } catch (err) {
+    if (!(err instanceof JournalReconciliationError)) throw err;
+    return { journalCsv: null, xeroCsv: null, quickBooksCsv: null, error: err.message };
   }
 }

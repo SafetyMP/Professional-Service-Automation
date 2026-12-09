@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { FileText } from "lucide-react";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/prisma";
-import { listInvoices, getProjectBillingStatus, exportInvoicesJournalCsv } from "@/lib/billing/service";
+import { listInvoices, getProjectBillingStatus, journalDownloads } from "@/lib/billing/service";
 import { listProjects } from "@/lib/projects/service";
 import { listReadyMilestones } from "@/lib/milestones/service";
 import { getChartOfAccounts } from "@/lib/settings/accounting";
@@ -68,18 +68,8 @@ export default async function InvoicesPage({
     subtotal: inv.subtotal,
     lines: inv.lines,
   }));
-  const journalCsv =
-    exportableInvoices.length > 0
-      ? exportInvoicesJournalCsv(journalPayload, "generic", accounts)
-      : null;
-  const xeroCsv =
-    exportableInvoices.length > 0
-      ? exportInvoicesJournalCsv(journalPayload, "xero", accounts)
-      : null;
-  const quickBooksCsv =
-    exportableInvoices.length > 0
-      ? exportInvoicesJournalCsv(journalPayload, "quickbooks", accounts)
-      : null;
+  const downloads = isAdmin && journalPayload.length ? journalDownloads(journalPayload, accounts) : null;
+  const { journalCsv, xeroCsv, quickBooksCsv } = downloads ?? {};
 
   return (
     <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
@@ -122,6 +112,7 @@ export default async function InvoicesPage({
         }
       />
 
+      {downloads?.error && <Alert variant="destructive" className="mb-6">{downloads.error}</Alert>}
       {error && <Alert variant="destructive" className="mb-6">{error}</Alert>}
 
       {isAdmin && (

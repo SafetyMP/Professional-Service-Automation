@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db/prisma";
 import {
   getInvoice,
   invoiceToCsv,
-  exportInvoiceJournalCsv,
+  journalDownloads,
 } from "@/lib/billing/service";
 import { getChartOfAccounts } from "@/lib/settings/accounting";
 import { AppShell } from "@/components/layout/app-shell";
@@ -65,9 +65,7 @@ export default async function InvoiceDetailPage({
     subtotal: invoice.subtotal,
     lines: invoice.lines,
   };
-  const journalCsv = exportInvoiceJournalCsv(journalPayload, "generic", accounts);
-  const xeroCsv = exportInvoiceJournalCsv(journalPayload, "xero", accounts);
-  const quickBooksCsv = exportInvoiceJournalCsv(journalPayload, "quickbooks", accounts);
+  const downloads = journalDownloads([journalPayload], accounts);
 
   return (
     <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
@@ -85,6 +83,7 @@ export default async function InvoiceDetailPage({
         }
       />
 
+      {downloads.error && <Alert variant="destructive" className="mb-6">{downloads.error}</Alert>}
       {error && <Alert variant="destructive" className="mb-6">{error}</Alert>}
       {invoice.xeroJournalId && (
         <Alert className="mb-6">
@@ -173,36 +172,40 @@ export default async function InvoiceDetailPage({
             Export Lines CSV
           </Button>
         </a>
-        <a
-          href={`data:text/csv;charset=utf-8,${encodeURIComponent(journalCsv)}`}
-          download={`${invoice.invoiceNumber}-journal.csv`}
-        >
-          <Button type="button" variant="outline">
-            Journal CSV
-          </Button>
-        </a>
-        <a
-          href={`data:text/csv;charset=utf-8,${encodeURIComponent(xeroCsv)}`}
-          download={`${invoice.invoiceNumber}-xero.csv`}
-        >
-          <Button type="button" variant="outline">
-            Xero CSV
-          </Button>
-        </a>
-        <a
-          href={`data:text/csv;charset=utf-8,${encodeURIComponent(quickBooksCsv)}`}
-          download={`${invoice.invoiceNumber}-quickbooks.csv`}
-        >
-          <Button type="button" variant="outline">
-            QuickBooks CSV
-          </Button>
-        </a>
-        {canPushXero && !invoice.xeroJournalId && (
+        {downloads.error === null && (
+          <>
+            <a
+              href={`data:text/csv;charset=utf-8,${encodeURIComponent(downloads.journalCsv)}`}
+              download={`${invoice.invoiceNumber}-journal.csv`}
+            >
+              <Button type="button" variant="outline">
+                Journal CSV
+              </Button>
+            </a>
+            <a
+              href={`data:text/csv;charset=utf-8,${encodeURIComponent(downloads.xeroCsv)}`}
+              download={`${invoice.invoiceNumber}-xero.csv`}
+            >
+              <Button type="button" variant="outline">
+                Xero CSV
+              </Button>
+            </a>
+            <a
+              href={`data:text/csv;charset=utf-8,${encodeURIComponent(downloads.quickBooksCsv)}`}
+              download={`${invoice.invoiceNumber}-quickbooks.csv`}
+            >
+              <Button type="button" variant="outline">
+                QuickBooks CSV
+              </Button>
+            </a>
+          </>
+        )}
+        {downloads.error === null && canPushXero && !invoice.xeroJournalId && (
           <form action={pushInvoiceToXeroAction.bind(null, invoice.id)}>
             <Button type="submit">Push to Xero</Button>
           </form>
         )}
-        {canPushQuickBooks && !invoice.quickbooksJournalId && (
+        {downloads.error === null && canPushQuickBooks && !invoice.quickbooksJournalId && (
           <form action={pushInvoiceToQuickBooksAction.bind(null, invoice.id)}>
             <Button type="submit" variant="outline">
               Push to QuickBooks

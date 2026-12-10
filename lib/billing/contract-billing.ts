@@ -5,11 +5,11 @@ export function roundCurrency(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function computeProgressBillAmount(
+export function progressBillingPosition(
   contractAmount: string | number,
   invoicedTotal: string | number,
   percentComplete: number,
-): number {
+): { accepted: number; available: number; overcommitted: number } {
   const contract = new Decimal(contractAmount);
   if (!contract.isFinite() || contract.lte(0)) {
     throw new Error("Contract amount is required for progress billing");
@@ -25,8 +25,18 @@ export function computeProgressBillAmount(
   const earnedCents = earnedProgressCents(contractCents, BigInt(integer + fraction), scale);
   const committed = new Decimal(invoicedTotal);
   const committedCents = BigInt(committed.toFixed(2).replace(".", ""));
-  if (earnedCents <= committedCents) return 0;
-  return new Decimal((earnedCents - committedCents).toString()).div(100).toNumber();
+  const asMoney = (cents: bigint) => new Decimal(cents.toString()).div(100).toNumber();
+  return {
+    accepted: asMoney(earnedCents),
+    available: earnedCents > committedCents ? asMoney(earnedCents - committedCents) : 0,
+    overcommitted: committedCents > earnedCents ? asMoney(committedCents - earnedCents) : 0,
+  };
+}
+
+export function computeProgressBillAmount(
+  contractAmount: string | number, invoicedTotal: string | number, percentComplete: number,
+): number {
+  return progressBillingPosition(contractAmount, invoicedTotal, percentComplete).available;
 }
 
 export function resolveContractInvoiceAmount(params: {
@@ -37,11 +47,11 @@ export function resolveContractInvoiceAmount(params: {
   defaultAmount?: number;
 }): number {
   if (params.percentComplete != null) {
-    return computeProgressBillAmount(
-      params.contractAmount ?? 0,
-      params.invoicedTotal,
-      params.percentComplete,
-    );
+    const position = progressBillingPosition(params.contractAmount ?? 0, params.invoicedTotal, params.percentComplete);
+    if (position.overcommitted > 0) {
+      throw new Error(`Existing invoice commitments exceed accepted progress by ${position.overcommitted.toFixed(2)}. Reconcile the sign-off and invoice register before drafting again.`);
+    }
+    return position.available;
   }
 
   const amount = params.amount ?? params.defaultAmount;

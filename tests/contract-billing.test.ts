@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   computeProgressBillAmount,
+  progressBillingPosition,
   contractLineDescription,
   resolveContractInvoiceAmount,
 } from "@/lib/billing/contract-billing";
@@ -46,6 +47,19 @@ describe("computeProgressBillAmount", () => {
     expect(computeProgressBillAmount(100000, 0, 25)).toBe(25000);
     expect(computeProgressBillAmount(100000, 25000, 50)).toBe(25000);
     expect(computeProgressBillAmount(100000, 50000, 50)).toBe(0);
+  });
+});
+
+describe("accepted work versus invoice commitments", () => {
+  it("distinguishes cleared headroom from an exact balance and a shortfall", () => {
+    expect(progressBillingPosition(60000, 24000, 50)).toEqual({ accepted: 30000, available: 6000, overcommitted: 0 });
+    expect(progressBillingPosition(60000, 24000, 40)).toEqual({ accepted: 24000, available: 0, overcommitted: 0 });
+    expect(progressBillingPosition(60000, 24000, 35)).toEqual({ accepted: 21000, available: 0, overcommitted: 3000 });
+  });
+  it("rejects a new progress draft with a reconcilable discrepancy, without automatically reversing existing invoices", () => {
+    expect(() => resolveContractInvoiceAmount({ contractAmount: 60000, invoicedTotal: 24000, percentComplete: 35 }))
+      .toThrow(/exceed accepted progress.*3000/i);
+    expect(resolveContractInvoiceAmount({ contractAmount: 60000, invoicedTotal: 24000, percentComplete: 40 })).toBe(0);
   });
 });
 

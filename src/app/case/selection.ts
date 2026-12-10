@@ -25,7 +25,7 @@ export type Query = Record<string, string | string[] | undefined>;
 export const contract = 60000;
 export const draftAmount = 6000;
 export const priorBill = { status: "SENT", subtotal: 18000 } as const;
-export const defaults: CaseSelection = { progress: 40, treatment: null, previous: null, reviews: 20, minutes: 10, choice: null, trial: "issued" };
+export const defaults: CaseSelection = { progress: 35, treatment: null, previous: null, reviews: 20, minutes: 10, choice: null, trial: "issued" };
 export const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 export const signoffs = [
   { through: "2026-07-24", progress: 40, record: "Design acceptance" },
@@ -43,7 +43,7 @@ export function readSelection(query: Query): CaseSelection {
   const disposition = (value: Query[string]) => value === "issue" || value === "hold" || value === "void" ? value : null;
   const treatment = disposition(query.treatment);
   return {
-    progress: query.progress === "35" ? 35 : query.progress === "50" ? 50 : 40,
+    progress: query.progress === "40" ? 40 : query.progress === "50" ? 50 : defaults.progress,
     treatment,
     previous: treatment && query.previous !== treatment ? disposition(query.previous) : null,
     reviews: boundedInt(query.reviews, 1, 80, defaults.reviews),

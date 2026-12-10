@@ -20,6 +20,25 @@ const outcomes = {
   },
 } as const;
 
+function billingException(progress: CaseSelection["progress"], treatment: Disposition) {
+  const ledger = billingSnapshot(progress, treatment);
+  const source = signoffs.find(item => item.progress === progress)!;
+  const next = treatment === "void"
+    ? "Project accountant: confirm the purchase order with the delivery manager and prepare a replacement only within the available amount."
+    : treatment === "issue"
+      ? "Project accountant: escalate the purchase-order mismatch and any excess commitment; use the accounting system’s correction process."
+      : "Project accountant: keep the draft out of the run and reconcile the register with the delivery manager before releasing anything.";
+  return [
+    "Synthetic billing exception · WD-14 · Draft D-042",
+    `${source.record} (${source.through}): ${progress}% · ${dollars.format(ledger.accepted)} accepted.`,
+    `${dollars.format(ledger.issued)} issued; ${dollars.format(ledger.reserved)} reserved.`,
+    ledger.overcommitted > 0 ? `${dollars.format(ledger.overcommitted)} over accepted value.` : `${dollars.format(ledger.available)} available for a new draft.`,
+    `Order PO-481 differs from draft PO-418. ${treatment === "issue" ? "Example to avoid: issue with the reference unresolved." : `Simulated choice: ${dispositionLabels[treatment]}.`}`,
+    `Next owner: ${next}`,
+    "Voiding a draft frees its reservation; it does not reverse an issued invoice or establish payment. No invoice was sent or changed by this exercise.",
+  ].join("\n");
+}
+
 const ledgerKeys = [
   ["issued", "Issued", "#49392b"],
   ["reserved", "Reserved", "#a07937"],
@@ -54,7 +73,7 @@ export function BillingReview() {
   }
 
   return <>
-    <section id="docket" aria-labelledby="engagement" className="mt-9">
+    <section id="docket" tabIndex={-1} aria-labelledby="engagement" className="mt-9">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[#72531e]">Warehouse redesign · WD-14</p>
@@ -103,7 +122,7 @@ export function BillingReview() {
           className="min-h-11 rounded-md border border-[#8b7b64] bg-white px-4 py-2 text-sm font-semibold aria-pressed:border-[#433528] aria-pressed:bg-[#433528] aria-pressed:text-white">{dispositionLabels[value]}</button>)}
       </div>
       {ledger.overcommitted > 0 && <p role="status" className="mt-4 text-sm leading-relaxed">
-        <strong>{dollars.format(ledger.overcommitted)} over the accepted amount.</strong> Finance: pause new drafts and reconcile the corrected sign-off with issued invoices and draft reservations. This does not reverse a bill or prove a payment.
+        <strong>{dollars.format(ledger.overcommitted)} over the accepted amount.</strong> Finance: pause new drafts and reconcile the sign-off with issued invoices and draft reservations. This does not reverse a bill or prove a payment.
       </p>}
       {treatment && <div className="mt-6 border-t border-[#d9d0bf] pt-5" aria-live="polite">
         <div className="grid items-start gap-6 md:grid-cols-2">
@@ -119,6 +138,11 @@ export function BillingReview() {
             <LedgerRow label={"Your choice · " + dispositionLabels[treatment]} progress={progress} disposition={treatment} />
             <p className="border-t border-[#d2c8b7] pt-3 text-sm">Available for a new draft <output aria-label="Available for a new draft" className="ml-1 font-semibold">{dollars.format(ledger.available)}</output></p>
           </figure>
+        </div>
+        <div className="mt-5 border-t border-[#d9d0bf] pt-4">
+          <h3 className="font-semibold">Send the next accountant the exception</h3>
+          <p className="my-2 text-sm">The note records the selected acceptance, commitments, purchase-order mismatch and who reconciles them. It is a synthetic handoff, not an invoice or instruction to send one.</p>
+          <a className={`${linkStyle} inline-flex min-h-11 items-center`} download="synthetic-billing-exception-D-042.txt" href={`data:text/plain;charset=utf-8,${encodeURIComponent(billingException(progress, treatment))}`}>Download billing exception</a>
         </div>
         <p className="mt-5 text-sm font-semibold">Try another choice above. Each starts with the same open draft, date and signed progress.</p>
         <button type="button" onClick={() => update({ treatment: null, previous: null })} className="mt-2 cursor-pointer text-sm text-[#674914] underline underline-offset-4">Back to the open draft</button>

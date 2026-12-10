@@ -5,7 +5,7 @@ import { readSelection, type Query } from "./selection";
 
 export const metadata: Metadata = {
   title: "The Friday billing review | Professional services automation",
-  description: "Follow a warehouse redesign from client sign-off to the Friday invoice register.",
+  description: "Act as the project accountant after a corrected sign-off. Reconcile draft D-042 and download a synthetic billing exception.",
 };
 
 export default async function BillingReviewPage({ searchParams }: { searchParams: Promise<Query> }) {

@@ -149,3 +149,19 @@ test("a new case cutoff reopens the draft and the two-close pilot remains indepe
   await expect(net).toHaveText("-$2,400");
   await expect(page.getByRole("button", { name: "Run a shadow pilot" })).toHaveAttribute("aria-pressed", "true");
 });
+
+
+test("the corrected acceptance exposes a discrepancy without changing the original date options", async ({ page }) => {
+  await page.goto("/case/technical?progress=50#selected");
+  await page.locator("summary", { hasText: "Change evidence date" }).click();
+  const date = page.getByLabel("Evidence available through");
+  await date.selectOption("2026-07-24");
+  await expect(date).toHaveValue("2026-07-24");
+  await date.selectOption("2026-07-31-corrected");
+  await page.getByRole("button", { name: "Count commitments" }).click();
+  await expect(page.getByText("Commitments exceed accepted work by $3,000", { exact: false })).toBeVisible();
+  await page.getByRole("link", { name: "Back to the billing case" }).click();
+  await expect(page.getByText("$3,000 over the accepted amount.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Void draft", exact: true }).click();
+  await expect(availableAmount(page)).toHaveText("$3,000");
+});

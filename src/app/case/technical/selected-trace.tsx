@@ -112,12 +112,12 @@ export function SelectedTrace() {
       </section>
 
       <details className={details}>
-        <summary className="cursor-pointer font-semibold">Change acceptance record</summary>
+        <summary className="cursor-pointer font-semibold">Change evidence date</summary>
         <div className="mt-3 space-y-2">
           <label className="block font-medium" htmlFor="cutoff">Evidence available through</label>
-          <select id="cutoff" value={progress} onChange={(event) => update({ progress: event.target.value === "35" ? 35 : event.target.value === "50" ? 50 : 40, treatment: null, previous: null })}
+          <select id="cutoff" value={progress === 35 ? "2026-07-31-corrected" : signoff.through} onChange={(event) => update({ progress: event.target.value === "2026-07-31-corrected" ? 35 : event.target.value === signoffs[1].through ? 50 : 40, treatment: null, previous: null })}
             className="max-w-full rounded border border-[#958774] bg-white p-2">
-            {signoffs.map((row) => <option key={row.progress} value={row.progress}>{row.through} · {row.record}</option>)}
+            {signoffs.map((row) => <option key={row.progress} value={row.progress === 35 ? "2026-07-31-corrected" : row.through}>{row.through} · {row.record}</option>)}
           </select>
           <p>Selecting a record reopens the case with that acceptance and an undecided draft.</p>
         </div>

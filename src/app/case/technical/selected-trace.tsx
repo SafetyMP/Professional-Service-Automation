@@ -18,7 +18,7 @@ const dispositions = {
     label: "Issue transaction and audit entry",
   },
   void: {
-    effect: "The simulated register removes D-042. Its $6,000 is available for a new draft.",
+    effect: "The simulated register removes D-042. The $6,000 reservation is removed; the current acceptance determines what is available for a new draft.",
     stored: "The void transaction deletes the open draft. Its invoice number is never reused. Finance has to prepare a replacement and confirm the client reference before issuing it.",
     source: "lib/billing/service.ts#L641-L650",
     label: "Void transaction and invoice numbering",
@@ -45,7 +45,7 @@ export function SelectedTrace() {
   const { selection, update } = useCaseState();
   const { progress, treatment, trial } = selection;
   const [stage, setStage] = useState<typeof stages[number]>(stages[0]);
-  const signoff = progress === 50 ? signoffs[1] : signoffs[0];
+  const signoff = signoffs.find((row) => row.progress === progress) ?? signoffs[0];
   const current = billingSnapshot(progress, treatment);
   const selected = treatment && dispositions[treatment];
   const run = trials.find((item) => item.trial === trial) ?? trials[0];
@@ -78,6 +78,7 @@ export function SelectedTrace() {
               <h2 className="text-xl font-semibold">How much has the project committed?</h2>
               <p>{progress}% of {dollars.format(contract)} gives {dollars.format(current.accepted)} of accepted work. The kernel counts SENT and PAID subtotals as issued. Each open DRAFT reserves part of the accepted value. The kernel deducts that reservation when it prices another draft.</p>
               <p className="rounded bg-white px-3 py-2 text-sm"><strong>{selected ? "With your decision" : "Before a decision"}</strong> · {dollars.format(current.issued)} issued + {dollars.format(current.reserved)} reserved = {dollars.format(current.issued + current.reserved)} committed.</p>
+              {current.overcommitted > 0 && <p>Commitments exceed accepted work by {dollars.format(current.overcommitted)}. Reconcile the records before creating a draft.</p>}
               <div className={links}>
                 <Source path="lib/billing/realization.ts#L30-L49">Invoice status totals</Source>
                 <Source path="lib/billing/contract-billing.ts#L5-L19">Progress billing formula</Source>
@@ -90,7 +91,7 @@ export function SelectedTrace() {
               {selected ? (
                 <>
                   <p><strong>In this demo.</strong> {selected.effect}</p>
-                  <p className="rounded bg-white px-3 py-2 text-sm">{dollars.format(current.accepted)} accepted − {dollars.format(current.issued)} issued − {dollars.format(current.reserved)} reserved = <output aria-label="Available for a new draft" className="font-semibold">{dollars.format(current.available)}</output> available for a new draft.</p>
+                  <p className="rounded bg-white px-3 py-2 text-sm">{dollars.format(current.accepted)} accepted − {dollars.format(current.issued)} issued − {dollars.format(current.reserved)} reserved leaves <output aria-label="Available for a new draft" className="font-semibold">{dollars.format(current.available)}</output> available for a new draft.</p>
                   <p><strong>In the connected workspace.</strong> {selected.stored}</p>
                   <div className={links}>
                     <Source path={selected.source}>{selected.label}</Source>
@@ -114,11 +115,11 @@ export function SelectedTrace() {
         <summary className="cursor-pointer font-semibold">Change evidence date</summary>
         <div className="mt-3 space-y-2">
           <label className="block font-medium" htmlFor="cutoff">Evidence available through</label>
-          <select id="cutoff" value={signoff.through} onChange={(event) => update({ progress: event.target.value === signoffs[1].through ? 50 : 40, treatment: null, previous: null })}
+          <select id="cutoff" value={progress === 35 ? "2026-07-31-corrected" : signoff.through} onChange={(event) => update({ progress: event.target.value === "2026-07-31-corrected" ? 35 : event.target.value === signoffs[1].through ? 50 : 40, treatment: null, previous: null })}
             className="max-w-full rounded border border-[#958774] bg-white p-2">
-            {signoffs.map((row) => <option key={row.through} value={row.through}>{row.through} · {row.record}</option>)}
+            {signoffs.map((row) => <option key={row.progress} value={row.progress === 35 ? "2026-07-31-corrected" : row.through}>{row.through} · {row.record}</option>)}
           </select>
-          <p>Changing the date reopens the case with that day’s signed evidence and an undecided draft.</p>
+          <p>Selecting a record reopens the case with that acceptance and an undecided draft.</p>
         </div>
       </details>
 

@@ -1,5 +1,10 @@
 # Billing Rules
 
+### Accepted progress versus committed billing
+
+Progress billing compares cumulative accepted cents with the sum of issued and reserved invoice subtotals. Exactly committed work leaves no available amount and no discrepancy. When commitments exceed corrected acceptance, draft generation reports the dollar shortfall rather than treating it as an ordinary zero; it never reverses or issues an existing invoice. The case uses the same cent calculation to show the discrepancy and its next owner.
+
+
 ## Invoice generation
 
 ### Time & Materials (default)

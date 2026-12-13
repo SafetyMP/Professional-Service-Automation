@@ -68,3 +68,7 @@ Each issue or payment transition writes an audit log entry.
 ## Accounting export
 
 See `specs/domain/accounting-export.md` — journal CSV with configurable chart of accounts and Xero / QuickBooks formats.
+
+## Read-only correction review
+
+[Local register review](../../docs/exception-queue.md) treats each supplied fixed-fee order independently. Use the final record in a complete, ordered acceptance chain. Round the accepted fraction to cents before comparing issued subtotals plus every open reservation. Report excess and available capacity separately, both floored at zero. An issued excess survives the removal of all drafts. If there is any excess, flag every remaining draft on the order for review. Otherwise flag only drafts referencing superseded sign-offs. A changed reference alone never increases the reported dollar excess. The queue does not authorize issuance or perform a transaction.

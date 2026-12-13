@@ -1,0 +1,39 @@
+{
+  "currency": "USD",
+  "orders": [
+    {
+      "id": "WD-14",
+      "contractCents": 6000000,
+      "revisions": [
+        { "id": "A1", "replaces": null, "acceptedBps": 4000, "recordedAt": "2026-07-24T14:00:00Z" },
+        { "id": "A2", "replaces": "A1", "acceptedBps": 5000, "recordedAt": "2026-07-31T08:00:00Z" },
+        { "id": "A3", "replaces": "A2", "acceptedBps": 3500, "recordedAt": "2026-07-31T10:00:00Z" }
+      ],
+      "issued": [{ "id": "I-041", "amountCents": 1800000 }],
+      "drafts": [
+        { "id": "D-042", "owner": "Jo Park", "amountCents": 600000, "revision": "A1" },
+        { "id": "D-043", "owner": "Sam Reed", "amountCents": 400000, "revision": "A2" }
+      ]
+    },
+    {
+      "id": "RD-07",
+      "contractCents": 3200000,
+      "revisions": [
+        { "id": "B1", "replaces": null, "acceptedBps": 5000, "recordedAt": "2026-07-24T09:00:00Z" },
+        { "id": "B2", "replaces": "B1", "acceptedBps": 4500, "recordedAt": "2026-07-31T10:30:00Z" }
+      ],
+      "issued": [{ "id": "I-105", "amountCents": 1600000 }],
+      "drafts": []
+    },
+    {
+      "id": "LS-22",
+      "contractCents": 4000000,
+      "revisions": [
+        { "id": "C1", "replaces": null, "acceptedBps": 6000, "recordedAt": "2026-07-30T08:00:00Z" },
+        { "id": "C2", "replaces": "C1", "acceptedBps": 6000, "recordedAt": "2026-07-31T11:00:00Z" }
+      ],
+      "issued": [{ "id": "I-245", "amountCents": 1500000 }],
+      "drafts": [{ "id": "D-246", "owner": "Jo Park", "amountCents": 700000, "revision": "C1" }]
+    }
+  ]
+}

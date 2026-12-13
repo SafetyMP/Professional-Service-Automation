@@ -70,3 +70,62 @@ describe("read-only corrected acceptance review", () => {
     expect(() => parseRegister('{"amountCents":3.00000000000000001}')).toThrow(/integer/);
   });
 });
+
+describe("invoice-linked credits in one complete snapshot", () => {
+  const route = sample.orders[1];
+  const note = { id: "CN-8", invoiceId: "I-105", status: "pending", amountCents: 160000 };
+  const posted = { ...note, status: "posted", postingId: "P-8" };
+  const more = { ...note, id: "CN-9", amountCents: 100000 };
+
+  test("a pending credit cannot remove an excess and a partial posting reduces only its own invoice", () => {
+    expect(review({ ...route, credits: [note] })).toMatchObject({
+      issuedCents: 1600000, netIssuedCents: 1600000, postedCreditCents: 0, pendingCreditCents: 160000,
+      reason: "issued-excess", overcommittedCents: 160000,
+    });
+    const split = [{ ...posted, amountCents: 60000 }, more];
+    for (const credits of [split, [...split].reverse()]) {
+      expect(review({ ...route, credits })).toMatchObject({
+        issuedCents: 1600000, netIssuedCents: 1540000, reason: "issued-excess", overcommittedCents: 100000,
+        invoiceBalances: [{ invoiceId: "I-105", postedCents: 60000, pendingCents: 100000, netCents: 1540000 }],
+      });
+    }
+    expect(review({ ...route, credits: [posted] })).toMatchObject({
+      reason: "within-limit", overcommittedCents: 0, availableCents: 0, netIssuedCents: 1440000,
+    });
+  });
+
+  test("preserves open reservations and superseded sign-offs after reconciliation", () => {
+    const draft = { ...original.drafts[0], revision: "B2", amountCents: 1 };
+    expect(review({ ...route, credits: [posted], drafts: [draft] })).toMatchObject({
+      reason: "commitment-excess", affectedDrafts: ["D-042"], overcommittedCents: 1,
+    });
+    expect(review({ ...route, credits: [{ ...posted, amountCents: 160001 }], drafts: [{ ...draft, revision: "B1" }] }))
+      .toMatchObject({ reason: "revision-review", supersededDrafts: ["D-042"], overcommittedCents: 0 });
+  });
+
+  test("never pools invoices, reuses posting evidence or applies one document twice", () => {
+    const other = { ...original, credits: [{ ...posted, id: "CN-10", invoiceId: "I-041" }] };
+    const issued = [...route.issued, { id: "SMALL", amountCents: 1 }];
+    for (const credits of [
+      [note, posted], [posted, { ...posted, id: "CN-9" }], [{ ...note, invoiceId: "SMALL" }],
+      [more, { ...posted, amountCents: 1500001 }], [{ ...posted, amountCents: 1600001 }],
+      [{ ...posted, invoiceId: "D-042" }], [{ ...note, invoiceId: "I-041" }],
+      [{ ...note, id: "I-041" }], [{ ...posted, status: "pending" }], [{ ...note, status: "posted" }],
+      [{ ...posted, amountCents: 0 }], [{ ...note, status: "unknown" }],
+    ]) {
+      expect(() => reviewRegister({ ...sample, orders: [original, { ...route, issued, credits }] })).toThrow();
+    }
+    expect(() => reviewRegister({ ...sample, orders: [other, { ...route, credits: [posted] }] })).toThrow(/posting/);
+    expect(() => review({ ...route, issued, credits: [{ ...note, invoiceId: "SMALL" }] })).toThrow(/exceed/);
+  });
+
+  test("allows the exact per-invoice cap and keeps gross and net totals distinct", () => {
+    const postedSecond = { ...posted, id: "CN-9", postingId: "P-9", amountCents: 1440000 };
+    expect(review({ ...route, credits: [posted, postedSecond] })).toMatchObject({
+      issuedCents: 1600000, netIssuedCents: 0, availableCents: 1440000, pendingCreditCents: 0,
+    });
+    expect(review({ ...route, credits: [more, { ...posted, amountCents: 1500000 }] })).toMatchObject({
+      netIssuedCents: 100000, pendingCreditCents: 100000, availableCents: 1340000,
+    });
+  });
+});

@@ -15,19 +15,40 @@ const briefs: Record<string, { question: string; situation: string }> = {
     situation: "The warehouse client cut its sign-off from 50% to 35% of a $60,000 redesign. Finance already billed $18,000. Compare Prior and Latest to see whether sending both drafts would overbill the client.",
   },
   "RD-07": {
-    question: "Does the invoice still fit?",
-    situation: "The route planning client reduced its sign-off after Finance sent the invoice. Compare Prior and Latest to decide whether to contact the client about the amount already billed.",
+    question: "Has Finance corrected the invoice?",
+    situation: "The route planning client reduced its sign-off after Finance billed $16,000. The client wants confirmation today. Check how much of the $1,600 correction appears in the posting record before you reply.",
   },
   "LS-22": {
     question: "Which sign-off applies?",
     situation: "The launch client replaced its approval without changing the percentage. Compare Prior and Latest, then check which record Jo used before Finance sends the draft.",
   },
 };
+const creditCases: { label: string; credits: NonNullable<ReviewOrder["credits"]> }[] = [
+  { label: "No credit", credits: [] },
+  { label: "Pending $1,600", credits: [
+    { id: "CN-8", invoiceId: "I-105", status: "pending", amountCents: 160000 },
+  ] },
+  { label: "Posted $600", credits: [
+    { id: "CN-8", invoiceId: "I-105", status: "posted", postingId: "P-8", amountCents: 60000 },
+    { id: "CN-9", invoiceId: "I-105", status: "pending", amountCents: 100000 },
+  ] },
+  { label: "Posted $1,600", credits: [
+    { id: "CN-8", invoiceId: "I-105", status: "posted", postingId: "P-8", amountCents: 160000 },
+  ] },
+];
+
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 0 });
 const money = (cents: number) => dollars.format(cents / 100);
 const source = "https://github.com/SafetyMP/Professional-Service-Automation/blob/main/";
 
 function nextStep(row: OrderReview): string {
+  if (row.pendingCreditCents) {
+    return "Ask Finance for the posting record. The pending " + money(row.pendingCreditCents) +
+      " leaves the net issued invoice at " + money(row.netIssuedCents) + ".";
+  }
+  if (row.postedCreditCents && row.reason === "within-limit") {
+    return "The net issued invoice fits this sign-off. Check the posting reference with Finance before replying. The record says nothing about a cash refund.";
+  }
   if (row.reason === "issued-excess") {
     return "Finance needs to reconcile the issued invoice with the client. Removing drafts alone cannot close this gap.";
   }
@@ -54,20 +75,24 @@ function Ledger({ row }: { row: OrderReview }) {
     <div className="bq-bar" aria-hidden="true"><span style={{ width: width(row.acceptedCents) }} /></div>
     <div><span>Total committed</span><strong>{money(row.committedCents)}</strong></div>
     <div className="bq-bar" aria-hidden="true">
-      <span style={{ width: width(row.issuedCents) }} /><span style={{ width: width(row.reservedCents) }} />
+      <span style={{ width: width(row.netIssuedCents) }} /><span style={{ width: width(row.reservedCents) }} />
     </div>
-    <figcaption><span>Issued {money(row.issuedCents)}</span><span>Open drafts {money(row.reservedCents)}</span></figcaption>
+    <figcaption><span>{row.postedCreditCents ? "Net issued" : "Issued"} {money(row.netIssuedCents)}</span><span>Open drafts {money(row.reservedCents)}</span></figcaption>
   </figure>;
 }
 
 function Review({ order }: { order: ReviewOrder }) {
   const [prior, setPrior] = useState(false);
   const [voids, setVoids] = useState<string[]>([]);
+  const [scenario, setScenario] = useState(0);
   const [asReceived] = reviewRegister({ currency: "USD", orders: [order] });
   const revisions = prior ? order.revisions.slice(0, -1) : order.revisions;
-  const [row] = reviewRegister({ currency: "USD", orders: [{
+  const snapshot = { currency: "USD", orders: [{
     ...order, revisions, drafts: order.drafts.filter(d => !voids.includes(d.id)),
-  }] });
+    ...(scenario ? { credits: creditCases[scenario].credits } : {}),
+  }] };
+  const [row] = reviewRegister(snapshot);
+  const preview = prior || voids.length > 0 || scenario !== 0;
   const older = order.revisions[order.revisions.length - 2];
   const latest = order.revisions[order.revisions.length - 1];
   function toggle(id: string) {
@@ -82,18 +107,31 @@ function Review({ order }: { order: ReviewOrder }) {
     <div className="bq-title">
       <div><p className="bq-label">{row.id} · {money(order.contractCents)} contract</p>
         <h2>{names[row.id]}</h2></div>
-      <button className="bq-restart" disabled={!prior && !voids.length} onClick={() => { setPrior(false); setVoids([]); }}>Reset case</button>
+      <button className="bq-restart" disabled={!preview} onClick={() => { setPrior(false); setVoids([]); setScenario(0); }}>Reset case</button>
     </div>
     <div role="group" className="bq-switch" aria-label="Compare acceptance records">
       <button aria-pressed={prior} onClick={() => setPrior(true)}>Prior · {older.id} · {older.acceptedBps / 100}%</button>
       <button aria-pressed={!prior} onClick={() => setPrior(false)}>Latest · {latest.id} · {latest.acceptedBps / 100}%</button>
     </div>
+    {order.id === "RD-07" && <section className="bq-credit" aria-label="Credit evidence">
+      <h3>Invoice I-105 · {money(row.issuedCents)} issued</h3>
+      <p>Try a different credit file. Each replaces the previous example. Only posted notes reduce the invoice.</p>
+      <div role="group" className="bq-switch" aria-label="Credit file">
+        {creditCases.map((item, index) => <button key={item.label} aria-pressed={index === scenario}
+          onClick={() => setScenario(index)}>{item.label}</button>)}
+      </div>
+      {row.credits?.map(note => <div className="bq-entry" key={note.id}>
+        <span>{note.id} · {note.status === "posted" ? "Posted under " + note.postingId : "Pending"}</span>
+        <strong>{money(note.amountCents)}</strong>
+      </div>)}
+      <div className="bq-entry"><span>Net issued after postings</span><strong>{money(row.netIssuedCents)}</strong></div>
+    </section>}
     <div className="bq-result" data-excess={row.overcommittedCents > 0} role="status">
-      <div className="bq-label">{prior || voids.length ? "What-if result" : "As received"} · {row.currentRevision}</div>
+      <div className="bq-label">{preview ? "What-if result" : "As received"} · {row.currentRevision}</div>
       <strong>{headline(row)}</strong>
       <p>{nextStep(row)}</p>
     </div>
-    <section aria-label="Draft reservations" className="bq-drafts">
+    {order.id !== "RD-07" && <section aria-label="Draft reservations" className="bq-drafts">
       <h3>Draft reservations</h3>
       {order.drafts.length ? <p>Simulate a void to release a reservation. The issued balance stays fixed.</p>
         : <p>There are no open drafts. Compare the issued invoice with the selected sign-off.</p>}
@@ -105,7 +143,7 @@ function Review({ order }: { order: ReviewOrder }) {
           <button onClick={() => toggle(d.id)} aria-label={(removed ? "Restore " : "Void ") + d.id}>{removed ? "Restore" : "Void"} {d.id}</button>
         </div>;
       })}
-    </section>
+    </section>}
     <Ledger row={row} />
     <details>
       <summary>Sign-off history &amp; issued invoices</summary>
@@ -120,16 +158,29 @@ function Review({ order }: { order: ReviewOrder }) {
     </details>
     <div className="bq-export">
       <a download={row.id + "-review.json"} href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(handoff, null, 2))}>Download review ↓</a>
-      <span>Original record and simulation · JSON</span>
+      {order.id === "RD-07" ? <>
+        <a download="RD-07-register.json" href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(snapshot, null, 2))}>Download register</a>
+        <span>The review keeps the original and preview. The register replays the selected example in the local tool.</span>
+      </> : <span>Original record and simulation · JSON</span>}
     </div>
   </article>;
 }
 
-export function BillingQueue({ previousHref }: { previousHref: string }) {
-  const [selected, select] = useState(queue[0].id);
+export function BillingQueue({ previousHref, initialOrder }: { previousHref: string; initialOrder?: string | null }) {
+  const [selected, setSelected] = useState(queue.find(r => r.id === initialOrder)?.id ?? queue[0].id);
+  function select(id: string) {
+    setSelected(id);
+    if (initialOrder !== undefined && location.protocol !== "file:") {
+      const url = new URL(location.href);
+      url.searchParams.set("order", id);
+      history.replaceState(null, "", url);
+    }
+  }
   const order = register.orders.find(o => o.id === selected) ?? register.orders[0];
   return <main className="bq">
-    <nav aria-label="Billing cases"><div><strong>Project accounting</strong><a href={previousHref}>Single-draft case ↗</a></div></nav>
+    <nav aria-label="Billing cases"><div><strong>Project accounting</strong>
+      <button onClick={() => select("RD-07")}>Credit note case</button>
+      <a href={previousHref}>Single-draft case ↗</a></div></nav>
     <div className="bq-body">
       <header data-case-opening="psa">
         <p className="bq-label">Friday billing review · Synthetic records</p>

@@ -6,6 +6,10 @@ import { earnedProgressCents } from "./progress-earned.generated";
 const cents = z.int().min(1).max(999_999_999_999);
 const id = z.string().regex(/^[A-Z0-9][A-Z0-9-]{0,39}$/);
 const invoice = { id, amountCents: cents };
+const credit = z.discriminatedUnion("status", [
+  z.strictObject({ ...invoice, invoiceId: id, status: z.literal("pending") }),
+  z.strictObject({ ...invoice, invoiceId: id, status: z.literal("posted"), postingId: id }),
+]);
 const revision = z.strictObject({
   id, replaces: id.nullable(), acceptedBps: z.int().min(0).max(10_000),
   recordedAt: z.iso.datetime({ precision: 0 }),
@@ -14,6 +18,7 @@ const orderSchema = z.strictObject({
   id, contractCents: cents,
   revisions: z.array(revision).min(1).max(100),
   issued: z.array(z.strictObject(invoice)).max(1000),
+  credits: z.array(credit).max(1000).optional(),
   drafts: z.array(z.strictObject({
     ...invoice, revision: id, owner: z.string().trim().min(1).max(60).regex(/^[\p{L}0-9 ._-]+$/u),
   })).max(1000),
@@ -26,7 +31,30 @@ function claim(seen: Set<string>, key: string, kind: string) {
   seen.add(key);
 }
 
-function assess(order: ReviewOrder, documentIds: Set<string>) {
+// A register is a snapshot. Each note appears once, at its latest status.
+// Cap all proposed and posted notes together on their own original invoice.
+function reconcile(order: ReviewOrder, documentIds: Set<string>, postingIds: Set<string>) {
+  const balances = new Map(order.issued.map(row => [row.id, {
+    invoiceId: row.id, issuedCents: row.amountCents, postedCents: 0,
+    pendingCents: 0, netCents: row.amountCents,
+  }]));
+  for (const note of order.credits ?? []) {
+    claim(documentIds, note.id, "billing document");
+    const row = balances.get(note.invoiceId);
+    if (!row) throw new Error("Credit must reference an issued invoice on the same order.");
+    if (note.status === "posted") {
+      claim(postingIds, note.postingId, "credit posting");
+      row.postedCents += note.amountCents;
+      row.netCents -= note.amountCents;
+    } else {
+      row.pendingCents += note.amountCents;
+    }
+    if (row.pendingCents > row.netCents) throw new Error("Credits exceed the original invoice.");
+  }
+  return [...balances.values()];
+}
+
+function assess(order: ReviewOrder, documentIds: Set<string>, postingIds: Set<string>) {
   const revisions = new Set<string>();
   let previous: z.infer<typeof revision> | undefined;
   const history = order.revisions.map(row => {
@@ -45,9 +73,13 @@ function assess(order: ReviewOrder, documentIds: Set<string>) {
   if (order.drafts.some(draft => !revisions.has(draft.revision))) {
     throw new Error("A draft refers to an unknown acceptance revision.");
   }
+  const invoiceBalances = reconcile(order, documentIds, postingIds);
+  const postedCreditCents = invoiceBalances.reduce((sum, row) => sum + row.postedCents, 0);
+  const pendingCreditCents = invoiceBalances.reduce((sum, row) => sum + row.pendingCents, 0);
   const issuedCents = order.issued.reduce((sum, row) => sum + row.amountCents, 0);
   const reservedCents = order.drafts.reduce((sum, row) => sum + row.amountCents, 0);
-  const committedCents = issuedCents + reservedCents;
+  const netIssuedCents = issuedCents - postedCreditCents;
+  const committedCents = netIssuedCents + reservedCents;
   const { acceptedCents } = current;
   const overcommittedCents = Math.max(0, committedCents - acceptedCents);
   const availableCents = Math.max(0, acceptedCents - committedCents);
@@ -55,11 +87,12 @@ function assess(order: ReviewOrder, documentIds: Set<string>) {
   // Do not assign an order-level shortfall to any one draft without an allocation rule.
   const supersededDrafts = order.drafts.filter(d => d.revision !== current.id).map(d => d.id);
   const affectedDrafts = overcommittedCents ? order.drafts.map(d => d.id) : supersededDrafts;
-  const reason = issuedCents > acceptedCents ? "issued-excess"
+  const reason = netIssuedCents > acceptedCents ? "issued-excess"
     : overcommittedCents ? "commitment-excess" : supersededDrafts.length ? "revision-review" : "within-limit";
   return {
     ...order, revisions: history, currentRevision: current.id, reason, affectedDrafts, supersededDrafts,
-    acceptedCents, issuedCents, reservedCents, committedCents, overcommittedCents, availableCents,
+    invoiceBalances, issuedCents, postedCreditCents, pendingCreditCents, netIssuedCents,
+    acceptedCents, reservedCents, committedCents, overcommittedCents, availableCents,
   } as const;
 }
 
@@ -74,9 +107,10 @@ export function reviewRegister(input: unknown): OrderReview[] {
   }
   const orderIds = new Set<string>();
   const documents = new Set<string>();
+  const postings = new Set<string>();
   return parsed.data.orders.map(order => {
     claim(orderIds, order.id, "order");
-    return assess(order, documents);
+    return assess(order, documents, postings);
   }).sort((a, b) => b.overcommittedCents - a.overcommittedCents ||
     b.supersededDrafts.length - a.supersededDrafts.length || a.id.localeCompare(b.id, "en"));
 }

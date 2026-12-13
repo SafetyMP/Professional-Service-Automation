@@ -14,6 +14,21 @@ The project accountant needs to know which invoices and open drafts depend on a 
 
 A prior sign-off comparison holds the invoice register fixed. It does not reconstruct the precise moment each invoice was issued. The old [Friday exercise](https://safetymp.github.io/Professional-Service-Automation/friday.html) still lets you investigate an incorrect purchase order.
 
+## Does the credit actually cover the correction?
+
+[Open RD-07](https://safetymp.github.io/Professional-Service-Automation/?order=RD-07) or choose **Credit note case**. Finance needs to answer the client about invoice I-105. Keep the latest sign-off selected and compare these independent versions of a credit file.
+
+| File | Posted | Pending | Net issued | Excess over $14,400 |
+| --- | ---: | ---: | ---: | ---: |
+| No credit | $0 | $0 | $16,000 | $1,600 |
+| Pending $1,600 | $0 | $1,600 | $16,000 | $1,600 |
+| Posted $600 | $600 | $1,000 | $15,400 | $1,000 |
+| Posted $1,600 | $1,600 | $0 | $14,400 | $0 |
+
+In the split example, confirm posting P-8 against the source register. CN-9 still needs a posting record. Subtracting both credits would hide a $1,000 discrepancy. These are alternate snapshots of the order. Never concatenate them. **Download register** saves just the selected example for local replay. **Download review** keeps the received order alongside the result you previewed.
+
+[Microsoft Dynamics 365 Project Operations](https://learn.microsoft.com/en-us/dynamics365/project-operations/proforma-invoicing/revise-project-invoices) creates a draft when revising a confirmed invoice. This exercise addresses a different point in the handoff. A project accountant can compare a corrected sign-off with an exported register and identify a credit that still needs posting evidence. The queue neither creates corrections nor establishes payment, customer receipt or cash refunds. No external accounting system was connected.
+
 ## Run locally
 
 Use Node 22 and npm 10. From the repository root run these commands once for the synthetic example.
@@ -21,6 +36,8 @@ Use Node 22 and npm 10. From the repository root run these commands once for the
 ```sh
 npm ci
 npm run --silent review:register -- src/app/case/queue/register.json
+# After saving the synthetic RD-07 register in Downloads
+npm run --silent review:register -- "$HOME/Downloads/RD-07-register.json"
 ```
 
 Supply another UTF-8 JSON file in place of the sample path. Run the tool locally with a single organization's complete, de-identified export. It reads one regular file up to 1 MiB and prints JSON to standard output. The result retains document references, owner labels, amounts and history. Protect it as you would the input. Keep both outside version control. The command makes no provider calls, requires no credentials and changes no invoices.
@@ -30,12 +47,24 @@ Supply another UTF-8 JSON file in place of the sample path. Run the tool locally
 | Root | `currency` must be `USD`. Supply 1–100 `orders`. |
 | Order | Unique `id`, positive `contractCents`, plus `revisions`, `issued` and `drafts`. IDs use uppercase ASCII letters, digits and internal or trailing hyphens, up to 40 characters. |
 | Revisions | 1–100 entries, oldest first. Unique `id` per order. The first `replaces` is null. Each later record must name its immediate predecessor. `recordedAt` strictly increases in UTC to the second, e.g. `2026-07-31T10:00:00Z`. `acceptedBps` is cumulative from 0 through 10,000, so 3,500 means 35%. |
-| Issued | Up to 1,000 invoices with `id` and `amountCents`. Include each sent or paid invoice once. |
+| Issued | Up to 1,000 invoices with `id` and `amountCents`. Include each sent or paid invoice once at its original gross pre-tax subtotal. A pre-netted invoice would deduct the credit twice. |
+| Credits | Optional `credits` array on an order. Include up to 1,000 distinct notes, once per note at its current status. Supply `id`, `invoiceId`, positive `amountCents` and `status` equal to `pending` or `posted`. Only posted notes require and allow a `postingId`. Posting references follow the ID format and must be unique across the register. |
 | Drafts | Up to 1,000 open reservations with `id`, `amountCents`, `owner` and the `revision` used to draft. Use owner labels of 1–60 letters, digits, spaces, dots, underscores or hyphens. |
 
-Use plain integer literals for basis points and cents. Each amount is 1–999,999,999,999 cents. Document IDs must be unique across the whole batch. Use positive pre-tax subtotals. Credits, refunds, mixed currencies and reassignment between orders are outside this model. Omit already voided drafts. Unknown fields, duplicate members, broken chains and invalid references reject the whole import with a nonzero exit code. Validation cannot detect an omitted invoice or establish the authenticity or completeness of a source.
+Use plain integer literals for basis points and cents. Each amount is 1–999,999,999,999 cents. Document IDs must be unique across the whole batch. Use positive pre-tax subtotals. A credit can reference only an issued invoice on the same order. Posted and pending credits combined must fit that invoice, even if other invoices have unused balances. Consolidate source histories to a single status per note. A duplicate ID or posting reference rejects the entire register. The check cannot detect two distinct IDs and posting references for the same economic event. Omit cancelled notes. Refunds, credit reversals, mixed currencies, shared posting IDs, multi-invoice credits and reassignment between orders are outside this model. Omit already voided drafts. Unknown fields, duplicate members, broken chains and invalid references reject the whole import with a nonzero exit code. Validation cannot detect an omitted invoice or establish the authenticity or completeness of a source.
+
+For example, the split file adds the following array under `credits` in RD-07.
+
+```json
+[
+  { "id": "CN-8", "invoiceId": "I-105", "amountCents": 60000, "status": "posted", "postingId": "P-8" },
+  { "id": "CN-9", "invoiceId": "I-105", "amountCents": 100000, "status": "pending" }
+]
+```
 
 ## Read the output
+
+`issuedCents` preserves gross issued value. `netIssuedCents` subtracts `postedCreditCents` only. `pendingCreditCents` remains visible for follow-up and never frees capacity. `invoiceBalances` breaks the amounts down by invoice. The queue adds every open reservation to net issued cents before comparing the total with the selected sign-off. The reason describes exposure to this sign-off. Even a within-limit order may have pending work.
 
 Each order keeps its revision history and reports signed, issued, reserved and committed cents, available capacity and excess. Larger excesses sort first, followed by the count of superseded references, then order ID. The `reason` field distinguishes `issued-excess`, `commitment-excess`, `revision-review` and `within-limit`. An overcommitted order flags all remaining drafts for review. It makes no assumption about which manager should give up capacity. Where amounts fit, only superseded draft references require follow-up. The same [review function](../lib/billing/review-register.ts) runs in the browser and command line.
 

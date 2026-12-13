@@ -13,7 +13,8 @@ Before the next invoice goes out, decide what to hold so the client pays only fo
 
 1. Open [the exception queue](https://safetymp.github.io/Professional-Service-Automation/) and compare the prior and latest sign-offs.
 2. Choose **Void D-042**. Is removing the larger draft enough? Compare the remaining amount with what you see after voiding D-043 as well.
-3. Download the review to compare your simulation with the original register. [Run a read-only local import](docs/exception-queue.md) to review other orders.
+3. [Try the route planning credit](https://safetymp.github.io/Professional-Service-Automation/?order=RD-07). A client is waiting for confirmation. Compare **Pending $1,600** with **Posted $600**. What can Finance confirm about invoice I-105?
+4. Download the review to compare your simulation with the original register. [Run a read-only local import](docs/exception-queue.md) to review other orders.
 
 [![The exception queue showing both drafts and their owners beside the corrected sign-off.](docs/images/exception-queue.png)](https://safetymp.github.io/Professional-Service-Automation/)
 

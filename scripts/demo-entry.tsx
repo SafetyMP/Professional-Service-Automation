@@ -8,5 +8,5 @@ const legacy = ["progress", "treatment", "previous", "reviews", "minutes", "choi
 if (legacy.some(key => params.has(key)) || /^#(technical|docket|prebill|pilot|selected|handoff|reviews|minutes|engagement|cutoff|trace-panel)(\/|$)/.test(location.hash)) {
   location.replace("./friday.html" + location.search + location.hash);
 } else {
-  createRoot(target).render(<BillingQueue previousHref="./friday.html" />);
+  createRoot(target).render(<BillingQueue previousHref="./friday.html" initialOrder={params.get("order")} />);
 }

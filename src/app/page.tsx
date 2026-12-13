@@ -3,5 +3,5 @@ import { auth } from "@/lib/auth/config";
 
 export default async function HomePage() {
   const session = await auth();
-  redirect(session?.user ? "/dashboard" : "/case");
+  redirect(session?.user ? "/dashboard" : "/case/queue");
 }

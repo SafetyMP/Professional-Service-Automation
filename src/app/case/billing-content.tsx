@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BillingReview } from "./billing-review";
 import { CaseLink } from "./case-state";
 
@@ -11,7 +12,7 @@ export function BillingCaseContent() {
   return <div className="min-h-screen bg-[#f6f4ee] text-[#302921]">
     <main className="mx-auto max-w-5xl px-4 pb-12 sm:px-8">
       <nav aria-label="Case navigation" className="flex items-center justify-between gap-4 py-5 text-sm">
-        <span className="font-semibold tracking-wide">Professional services automation</span>
+        <Link href="/case/queue" className="font-semibold underline underline-offset-4">Multi-draft review</Link>
         <CaseLink className="shrink-0 text-[#674914] underline underline-offset-4" path="/case/technical">Technical guide</CaseLink>
       </nav>
       <header className="grid gap-6 rounded-t-xl border-t-4 border-[#b58d53] bg-[#342c25] p-6 text-[#fffaf0] sm:p-8 md:grid-cols-[1.45fr_1fr] md:items-center md:gap-10">

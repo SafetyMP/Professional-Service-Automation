@@ -6,7 +6,8 @@
 
 | Goal | Guide |
 | --- | --- |
-| Compare holding, issuing and voiding a draft | [Standalone case](https://safetymp.github.io/Professional-Service-Automation/) and [transaction trace](../README.md#from-signed-work-to-a-billing-transaction) |
+| Reconcile corrected sign-offs across multiple orders | [Public queue](https://safetymp.github.io/Professional-Service-Automation/) and [local import, comparison and demo build](exception-queue.md) |
+| Compare holding, issuing and voiding a draft | [Standalone case](https://safetymp.github.io/Professional-Service-Automation/friday.html) and [transaction trace](../README.md#from-signed-work-to-a-billing-transaction) |
 | Evaluate the review at month-end | [Pilot worksheet source](../src/app/case/pilot-worksheet.tsx) with illustrative costs |
 | Run a signed-in workspace | [Local development](development.md#local-setup) on port 3005 or [Compose demo](deploy.md#docker-compose-full-stack) on port 3000 |
 | Prepare a deployment | [Deployment checklist](deploy.md#production-checklist), [accounting credentials](deploy.md#optional-accounting-integrations) and [threat model](adr/0000-threat-model.md) |

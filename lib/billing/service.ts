@@ -740,3 +740,6 @@ export function invoiceToCsv(invoice: {
   );
   return [header, ...rows, `,,,,Subtotal,,,${invoice.subtotal}`].join("\n");
 }
+
+// Read-only review also runs in the standalone synthetic browser case.
+export { reviewRegister, type OrderReview, type ReviewOrder } from "./review-register";

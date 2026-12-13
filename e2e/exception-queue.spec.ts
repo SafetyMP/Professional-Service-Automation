@@ -1,0 +1,43 @@
+import { readFile } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
+
+for (const width of [390, 1280]) {
+  test(`correction queue separates commitments and exports a reversible review at ${width}px`, async ({ page }) => {
+    const writes: string[] = [];
+    page.on("request", request => {
+      if (request.method() !== "GET" || new URL(request.url()).pathname.startsWith("/api/")) writes.push(request.url());
+    });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/case/queue");
+    const status = page.locator(".bq-result");
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    await expect(status).toContainText("$7,000 over acceptance");
+    await button("Prior · A2 · 50%").press("Enter");
+    await expect(status).toContainText("$2,000 available");
+    await button("Latest · A3 · 35%").click();
+    await button("Void D-042").click();
+    await expect(status).toContainText("$1,000 over acceptance");
+    await expect(status).toContainText("D-043 (Sam Reed)");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"), page.getByRole("link", { name: /Download review/ }).click(),
+    ]);
+    const data = JSON.parse(await readFile(await download.path(), "utf8"));
+    expect(data.asReceived.overcommittedCents).toBe(700000);
+    expect(data.preview.overcommittedCents).toBe(100000);
+    expect(data.preview.affectedDrafts).toEqual(["D-043"]);
+    expect(data.simulatedVoids).toEqual(["D-042"]);
+    await button("Void D-043").click();
+    await expect(status).toContainText("$3,000 available");
+    await button("Reset case").click();
+    await expect(status).toContainText("$7,000 over acceptance");
+    for (const [id, text] of [["RD-07", "issued invoice"], ["LS-22", "newer sign-off"]]) {
+      if (width < 841) await page.getByRole("combobox", { name: "Order" }).selectOption(id);
+      else await page.getByRole("button", { name: new RegExp(id) }).click();
+      await expect(status).toContainText(text);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    expect(writes).toEqual([]);
+    await page.getByRole("link", { name: /Single-draft case/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Should Finance hold D-042?");
+  });
+}

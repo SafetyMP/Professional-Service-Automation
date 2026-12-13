@@ -1,6 +1,6 @@
 # Professional Service Automation
 
-Professional Service Automation helps consulting teams turn approved work into invoices. It tracks unbilled work, reserves amounts on open drafts and calculates how much of a contract remains available to bill.
+Professional Service Automation helps consulting teams reconcile corrected client sign-offs with issued invoices and open drafts. Review a register locally or follow approved work into the connected invoicing application.
 
 [Try the Friday billing review](https://safetymp.github.io/Professional-Service-Automation/) · [Quick start](#quick-start) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md)
 
@@ -9,9 +9,15 @@ Professional Service Automation helps consulting teams turn approved work into i
 
 ## Try the Friday billing review
 
-A client signed off on part of a $60,000 warehouse redesign. The accountant already has $6,000 on an open draft. Would you issue, hold or void it? Compare the order, accepted progress and invoice register in the [standalone demo](https://safetymp.github.io/Professional-Service-Automation/). It uses synthetic records and runs without sign-in or a database.
+A client revises its sign-off from 50% to 35% of a $60,000 warehouse redesign. Finance already issued $18,000. Two project managers have drafts open for $6,000 and $4,000.
 
-[![The Friday billing review showing how a warehouse redesign moves from client sign-off to accounts payable.](docs/images/friday-billing-review.png)](https://safetymp.github.io/Professional-Service-Automation/)
+1. Open [the exception queue](https://safetymp.github.io/Professional-Service-Automation/) and compare the prior and latest sign-offs.
+2. Choose **Void D-042**. The other draft still leaves **$1,000 above the signed amount**. Void D-043 as well to see $3,000 available.
+3. Download the review to compare your simulation with the original register. [Run a read-only local import](docs/exception-queue.md) to review other orders.
+
+[![The exception queue showing both drafts and their owners beside the corrected sign-off.](docs/images/exception-queue.png)](https://safetymp.github.io/Professional-Service-Automation/)
+
+The public exercise uses fictional records and makes no invoice changes. The [single-draft case](https://safetymp.github.io/Professional-Service-Automation/friday.html) still covers issue, hold and void.
 
 In the [technical guide](https://safetymp.github.io/Professional-Service-Automation/?progress=50&treatment=issue&trial=voided#technical/selected), compare the July 31 issue and void trials. In the local case, select **July 31 · Corrected acceptance** to see how a register can exceed the accepted value even when the available amount reads zero.
 
@@ -27,10 +33,11 @@ Use Node.js 22 and npm 10.9.2 (the [pinned versions](package.json)). From the re
 
 ```bash
 npm ci
+npm run --silent review:register -- src/app/case/queue/register.json
 npm run realize
 ```
 
-Expect `draftCountsAsWip` to be true and `issuedCountsAsWip` to be false. Approved time remains work in progress until issue. The example also checks that voiding a draft restores the milestone to `READY`.
+The queue returns three orders sorted by excess. In the realization example, expect `draftCountsAsWip` to be true and `issuedCountsAsWip` to be false. Approved time remains work in progress until issue. The example also checks that voiding a draft restores the milestone to `READY`.
 
 ### Run the connected app
 

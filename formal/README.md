@@ -17,3 +17,7 @@ The draft writer rounds each line to cents before summing the invoice subtotal. 
 ## Run the checks
 
 With Elan installed, run `npm run verify:lean` from the repository root. CI uses the version in `lean-toolchain` to check the proofs and compare the generated runtime table byte for byte. After changing the invoice classification, run `lean --run formal/InvoiceLedger.lean --write` and review the table diff.
+
+### Corrected acceptance
+
+The [void residual theorem](ProgressBilling.lean) proves that after removing a selected draft, an excess remains exactly when issued amounts and all other reservations exceed accepted cents. It also relates the positive and negative differences to that remaining balance. The proof assumes nonnegative integer cents and unchanged issued invoices. The [review tests](../tests/review-register.test.ts) check actual TypeScript results, including half-cent rounding and the $1,000 residual. The proof does not validate a file, authenticate a sign-off or show that a database mutation occurred.

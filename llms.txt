@@ -6,6 +6,7 @@ Community and Copilot agents: read AGENTS.md first. Factory overlay is docs/fact
 
 ## Docs
 
+- [Exception queue](docs/exception-queue.md) for the synthetic /case/queue and read-only local register import
 - [README.md](README.md): Friday billing investment case at /case, linked technical trial inspector at /case/technical, local quick start
 - [AGENTS.md](AGENTS.md): community contract and domain map
 - [docs/DESIGN-PIVOT.md](docs/DESIGN-PIVOT.md): realization-kernel positioning

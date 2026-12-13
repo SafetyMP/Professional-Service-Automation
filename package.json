@@ -46,7 +46,9 @@
     "db:seed": "tsx scripts/seed-demo.ts",
     "postinstall": "prisma generate",
     "check:boundaries": "tsx scripts/check-boundaries.ts",
-    "screenshots": "node scripts/capture-screenshots.mjs"
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "review:register": "node --import tsx scripts/review-register.ts",
+    "build:demo": "node --import tsx scripts/build-demo.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
@@ -78,6 +80,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
+    "esbuild": "0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "fast-check": "3.23.2",

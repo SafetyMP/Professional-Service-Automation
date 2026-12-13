@@ -1,6 +1,8 @@
 # Professional Service Automation
 
-Professional Service Automation helps consulting teams reconcile corrected client sign-offs with issued invoices and open drafts. Review a register locally or follow approved work into the connected invoicing application.
+**Can both drafts go out?** You’re the project accountant at a consulting firm. On Friday the warehouse client cuts its sign-off from 50% to 35% of a $60,000 redesign. Finance has already billed $18,000. Two managers are waiting to send drafts for $6,000 and $4,000.
+
+Before the next invoice goes out, decide what to hold so the client pays only for approved work. Professional Service Automation puts each sign-off beside the invoices and drafts that draw on it.
 
 [Try the Friday billing review](https://safetymp.github.io/Professional-Service-Automation/) · [Quick start](#quick-start) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md)
 
@@ -9,10 +11,8 @@ Professional Service Automation helps consulting teams reconcile corrected clien
 
 ## Try the Friday billing review
 
-A client revises its sign-off from 50% to 35% of a $60,000 warehouse redesign. Finance already issued $18,000. Two project managers have drafts open for $6,000 and $4,000.
-
 1. Open [the exception queue](https://safetymp.github.io/Professional-Service-Automation/) and compare the prior and latest sign-offs.
-2. Choose **Void D-042**. The other draft still leaves **$1,000 above the signed amount**. Void D-043 as well to see $3,000 available.
+2. Choose **Void D-042**. Is removing the larger draft enough? Compare the remaining amount with what you see after voiding D-043 as well.
 3. Download the review to compare your simulation with the original register. [Run a read-only local import](docs/exception-queue.md) to review other orders.
 
 [![The exception queue showing both drafts and their owners beside the corrected sign-off.](docs/images/exception-queue.png)](https://safetymp.github.io/Professional-Service-Automation/)

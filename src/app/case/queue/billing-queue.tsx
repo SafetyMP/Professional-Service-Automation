@@ -9,6 +9,20 @@ const queue = reviewRegister(register);
 const names: Record<string, string> = {
   "WD-14": "Warehouse redesign", "RD-07": "Route planning", "LS-22": "Launch support",
 };
+const briefs: Record<string, { question: string; situation: string }> = {
+  "WD-14": {
+    question: "Can both drafts go out?",
+    situation: "The warehouse client cut its sign-off from 50% to 35% of a $60,000 redesign. Finance already billed $18,000. Compare Prior and Latest to see whether sending both drafts would overbill the client.",
+  },
+  "RD-07": {
+    question: "Does the invoice still fit?",
+    situation: "The route planning client reduced its sign-off after Finance sent the invoice. Compare Prior and Latest to decide whether to contact the client about the amount already billed.",
+  },
+  "LS-22": {
+    question: "Which sign-off applies?",
+    situation: "The launch client replaced its approval without changing the percentage. Compare Prior and Latest, then check which record Jo used before Finance sends the draft.",
+  },
+};
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 0 });
 const money = (cents: number) => dollars.format(cents / 100);
 const source = "https://github.com/SafetyMP/Professional-Service-Automation/blob/main/";
@@ -117,10 +131,10 @@ export function BillingQueue({ previousHref }: { previousHref: string }) {
   return <main className="bq">
     <nav aria-label="Billing cases"><div><strong>Project accounting</strong><a href={previousHref}>Single-draft case ↗</a></div></nav>
     <div className="bq-body">
-      <header>
+      <header data-case-opening="psa">
         <p className="bq-label">Friday billing review · Synthetic records</p>
-        <h1>Which drafts still fit?</h1>
-        <p>Compare a corrected sign-off with issued invoices and every open draft.</p>
+        <h1>{briefs[order.id].question}</h1>
+        <p><strong>You’re the project accountant.</strong> {briefs[order.id].situation}</p>
       </header>
       <div className="bq-layout">
         <aside>

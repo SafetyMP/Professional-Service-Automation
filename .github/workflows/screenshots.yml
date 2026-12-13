@@ -22,23 +22,11 @@ jobs:
       SCREENSHOT_BASE_URL: http://localhost:3000
       CI: "1"
 
-    services:
-      postgres:
-        image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: psa
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and wait for PostgreSQL
+        id: postgres
+        run: docker compose -p pg-${{ github.run_id }}-${{ github.job }} -f docker/postgres/ci.yml up --build --wait --wait-timeout 120
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -82,3 +70,7 @@ jobs:
             docs/images/profitability.png
             docs/images/demo.gif
           retention-days: 90
+
+      - name: Remove test database
+        if: always() && steps.postgres.outcome != 'skipped'
+        run: docker compose -p pg-${{ github.run_id }}-${{ github.job }} -f docker/postgres/ci.yml down --volumes

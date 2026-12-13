@@ -11,6 +11,10 @@ for (const width of [390, 1280]) {
     await page.goto("/case/queue");
     const status = page.locator(".bq-result");
     const button = (name: string) => page.getByRole("button", { name, exact: true });
+    const opening = page.locator('[data-case-opening="psa"]');
+    await expect(opening).toContainText("project accountant");
+    await expect(opening).toContainText("50% to 35%");
+    await expect(button("Prior · A2 · 50%")).toBeInViewport({ ratio: 1 });
     await expect(status).toContainText("$7,000 over acceptance");
     await button("Prior · A2 · 50%").press("Enter");
     await expect(status).toContainText("$2,000 available");
@@ -33,6 +37,7 @@ for (const width of [390, 1280]) {
     for (const [id, text] of [["RD-07", "issued invoice"], ["LS-22", "newer sign-off"]]) {
       if (width < 841) await page.getByRole("combobox", { name: "Order" }).selectOption(id);
       else await page.getByRole("button", { name: new RegExp(id) }).click();
+      await expect(opening).toContainText(id === "RD-07" ? "route planning client" : "launch client");
       await expect(status).toContainText(text);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }

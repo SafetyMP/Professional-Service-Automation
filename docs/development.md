@@ -35,13 +35,14 @@ cp .env.example .env          # set AUTH_SECRET
 docker compose up -d
 npm install
 npm run db:migrate
-npm run db:seed
+./node_modules/.bin/prisma db execute --file prisma/rls.sql
+node --env-file=.env --import tsx scripts/seed-demo.ts --if-empty
 npm run dev -- -p 3005
 ```
 
-After `db:seed`, sign in with `admin@demo.com` / `password123` (org: `demo-firm`).
+After seeding a fresh local database, sign in with `admin@demo.com` / `password123` (org: `demo-firm`).
 
-**Note:** Reseeding wipes all data and invalidates existing sessions. Sign out and back in after reseed.
+**Use a disposable database.** The command above skips populated databases. Omitting `--if-empty` runs a full reset and invalidates existing sessions.
 
 ## Development workflow
 
@@ -80,7 +81,8 @@ Tests live in `tests/` (Vitest) and `e2e/` (Playwright). CI runs E2E smoke tests
 
 ```bash
 npm run db:migrate   # apply migrations (dev)
-npm run db:seed      # reset + seed demo data
+./node_modules/.bin/prisma db execute --file prisma/rls.sql
+node --env-file=.env --import tsx scripts/seed-demo.ts --if-empty
 npm run db:generate  # regenerate Prisma client
 ```
 

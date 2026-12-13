@@ -1,17 +1,36 @@
 import bcrypt from "bcryptjs";
 import { subDays } from "date-fns";
-import { PrismaClient } from "@/generated/prisma/client";
+import { PrismaClient, type Prisma } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
 const pool = new Pool({
   connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
 });
-const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
+const database = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 async function main() {
+  const args = process.argv.slice(2);
+  if (args.length > 1 || (args.length === 1 && args[0] !== "--if-empty")) {
+    throw new Error("Usage: seed-demo.ts [--if-empty]");
+  }
   const passwordHash = await bcrypt.hash("password123", 10);
 
+  await database.$transaction(async (tx) => {
+    if (args[0] === "--if-empty") {
+      await tx.$executeRaw`LOCK TABLE "Organization", "User" IN SHARE ROW EXCLUSIVE MODE`;
+      if (await tx.organization.findFirst() || await tx.user.findFirst()) {
+        console.log("Skipping demo seed because organizations or users already exist.");
+        return;
+      }
+    } else {
+      await resetDemo(tx);
+    }
+    await createDemo(tx, passwordHash);
+  }, { timeout: 60_000 });
+}
+
+async function resetDemo(prisma: Prisma.TransactionClient) {
   await prisma.auditLog.deleteMany();
   await prisma.invoiceLine.deleteMany();
   await prisma.invoice.deleteMany();
@@ -28,7 +47,9 @@ async function main() {
   await prisma.organizationMember.deleteMany();
   await prisma.user.deleteMany();
   await prisma.organization.deleteMany();
+}
 
+async function createDemo(prisma: Prisma.TransactionClient, passwordHash: string) {
   const org = await prisma.organization.create({
     data: { name: "Demo Consulting Firm", slug: "demo-firm" },
   });
@@ -353,7 +374,6 @@ async function main() {
   });
 
   console.log("Demo seed complete.");
-  console.log("Login: admin@demo.com / password123 (org: demo-firm)");
 }
 
 main()
@@ -361,4 +381,4 @@ main()
     console.error(e);
     process.exit(1);
   })
-  .finally(() => prisma.$disconnect());
+  .finally(() => database.$disconnect());

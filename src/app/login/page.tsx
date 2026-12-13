@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 export default async function LoginPage() {
   const session = await auth();
   if (session?.user) redirect("/dashboard");
+  const showDemo = process.env.NODE_ENV === "development" || process.env.SEED_DEMO === "true";
 
   async function login(formData: FormData) {
     "use server";
@@ -75,10 +76,12 @@ export default async function LoginPage() {
               <Button type="submit" className="mt-2 w-full" size="lg">
                 Sign in
               </Button>
-              <p className="text-center text-xs text-[var(--color-muted-foreground)]">
-                Demo: <span className="font-mono">admin@demo.com</span> /{" "}
-                <span className="font-mono">password123</span>
-              </p>
+              {showDemo && (
+                <p className="text-center text-xs text-[var(--color-muted-foreground)]">
+                  Demo: <span className="font-mono">admin@demo.com</span> /{" "}
+                  <span className="font-mono">password123</span>
+                </p>
+              )}
             </form>
             <p className="mt-4 text-center text-sm"><Link className="text-teal-800 underline" href="/case">Explore the Friday billing review</Link></p>
           </CardContent>

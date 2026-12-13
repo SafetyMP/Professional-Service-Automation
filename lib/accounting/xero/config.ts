@@ -1,3 +1,5 @@
+import { canStoreAccountingTokens, requireTokenStorage } from "@/lib/crypto/token-vault";
+
 export const XERO_AUTHORIZE_URL = "https://login.xero.com/identity/connect/authorize";
 export const XERO_TOKEN_URL = "https://identity.xero.com/connect/token";
 export const XERO_CONNECTIONS_URL = "https://api.xero.com/connections";
@@ -18,7 +20,9 @@ export function getXeroRedirectUri(): string {
 }
 
 export function isXeroConfigured(): boolean {
-  return Boolean(process.env.XERO_CLIENT_ID && process.env.XERO_CLIENT_SECRET);
+  return Boolean(
+    process.env.XERO_CLIENT_ID && process.env.XERO_CLIENT_SECRET && canStoreAccountingTokens(),
+  );
 }
 
 export function requireXeroConfig() {
@@ -27,5 +31,6 @@ export function requireXeroConfig() {
   if (!clientId || !clientSecret) {
     throw new Error("Xero OAuth is not configured. Set XERO_CLIENT_ID and XERO_CLIENT_SECRET.");
   }
+  requireTokenStorage();
   return { clientId, clientSecret };
 }

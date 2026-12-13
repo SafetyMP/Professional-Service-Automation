@@ -10,13 +10,13 @@ export PGPASSWORD
 echo "Creating psa_app role..."
 psql -h "$PGHOST" -U "$PGUSER" -d psa -c "CREATE ROLE psa_app WITH LOGIN PASSWORD 'psa_app_dev' NOSUPERUSER;" || true
 psql -h "$PGHOST" -U "$PGUSER" -d psa -c "GRANT CONNECT ON DATABASE psa TO psa_app;"
-psql -h "$PGHOST" -U "$PGUSER" -d psa -c "GRANT ALL ON SCHEMA public TO psa_app;"
+psql -h "$PGHOST" -U "$PGUSER" -d psa -c "GRANT USAGE ON SCHEMA public TO psa_app;"
 
 echo "Applying migrations..."
 npx prisma migrate deploy
 
 echo "Applying RLS..."
-psql -h "$PGHOST" -U "$PGUSER" -d psa -f prisma/rls.sql
+psql -h "$PGHOST" -U "$PGUSER" -d psa -v ON_ERROR_STOP=1 --single-transaction -f prisma/rls.sql
 
 if [[ "${SEED_DEMO:-false}" == "true" ]]; then
   echo "Seeding demo data..."

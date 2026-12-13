@@ -1,7 +1,7 @@
-# Full stack: Postgres + PSA app (production-style)
+# Local demo only. Both database roles use development passwords.
 # Usage:
 #   export AUTH_SECRET="$(openssl rand -base64 32)"
-#   docker compose -f docker-compose.stack.yml up --build -d
+#   SEED_DEMO=true docker compose -f docker-compose.stack.yml up --build -d
 #   open http://localhost:3000  (demo-firm / admin@demo.com / password123)
 
 services:
@@ -25,17 +25,15 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "${APP_PORT:-3000}:3000"
+      - target: 3000
+        published: "${APP_PORT:-3000}"
+        host_ip: 127.0.0.1
     environment:
-      PGHOST: postgres
-      PGPORT: "5432"
-      PGUSER: postgres
-      POSTGRES_PASSWORD: postgres
       DATABASE_URL: postgresql://psa_app:psa_app_dev@postgres:5432/psa?schema=public
       DIRECT_URL: postgresql://postgres:postgres@postgres:5432/psa?schema=public
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET — e.g. openssl rand -base64 32}
-      AUTH_URL: ${AUTH_URL:-http://localhost:3000}
-      SEED_DEMO: ${SEED_DEMO:-true}
+      AUTH_URL: "${AUTH_URL:-http://localhost:${APP_PORT:-3000}}"
+      SEED_DEMO: "${SEED_DEMO:-false}"
     depends_on:
       postgres:
         condition: service_healthy

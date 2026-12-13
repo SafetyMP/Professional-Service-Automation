@@ -1,5 +1,5 @@
 -- Row-Level Security for tenant isolation
--- Apply after Prisma migrations: psql -f prisma/rls.sql
+-- Apply after Prisma migrations with prisma db execute --file prisma/rls.sql.
 
 DO $$
 DECLARE
@@ -21,6 +21,7 @@ BEGIN
        WITH CHECK ("organizationId" = current_setting(''app.current_org_id'', true))',
       tbl
     );
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.%I TO psa_app', tbl);
   END LOOP;
 END $$;
 
@@ -58,7 +59,7 @@ CREATE POLICY user_login ON "User"
     AND email = current_setting('app.login_email', true)
   );
 
-GRANT ALL ON ALL TABLES IN SCHEMA public TO psa_app;
-GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO psa_app;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO psa_app;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO psa_app;
+-- Grant access only to the tables with policies above. Existing grants from
+-- older deployments need a separate review, including default privileges.
+GRANT USAGE ON SCHEMA public TO psa_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public."Organization", public."User" TO psa_app;

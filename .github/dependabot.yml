@@ -72,3 +72,9 @@ updates:
       - dependency-name: "node"
         # Stay on Node 22 LTS until app and toolchain are validated on newer majors
         versions: [">=25"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1

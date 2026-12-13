@@ -56,8 +56,15 @@ updates:
         patterns:
           - "*"
 
+  - package-ecosystem: gomod
+    directory: /docker/postgres
+    schedule:
+      interval: weekly
+
   - package-ecosystem: docker
-    directory: /
+    directories:
+      - /
+      - /docker/postgres
     schedule:
       interval: weekly
       day: monday

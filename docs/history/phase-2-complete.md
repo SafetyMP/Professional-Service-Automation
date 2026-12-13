@@ -1,5 +1,7 @@
 # Phase 2 Complete (v0.5.0)
 
+> Historical release note. For current installation and accounting configuration, follow the [development guide](../development.md#local-setup) and [deployment guide](../deploy.md#optional-accounting-integrations).
+
 Professional Services Automation Phase 2 is feature-complete for firm demos. The platform now supports contract-aware billing, full expense management, and accounting integrations alongside the Phase 1 PSA core.
 
 ## What's new since Phase 1
@@ -52,4 +54,4 @@ Register redirect URIs in each developer portal:
 
 ## What's next (Phase 3)
 
-See [`specs/product/mvp-scope.md`](../specs/product/mvp-scope.md) — tax/VAT, retainer periods, client portal, notifications, public API.
+See [`specs/product/mvp-scope.md`](../../specs/product/mvp-scope.md) — tax/VAT, retainer periods, client portal, notifications, public API.

@@ -10,21 +10,9 @@ Thank you for your interest in contributing to Professional Service Automation (
 
 ## Development setup
 
-```bash
-git clone https://github.com/SafetyMP/Professional-Service-Automation.git
-cd Professional-Service-Automation
+Follow the [local setup guide](docs/development.md#local-setup) for the pinned toolchain, database roles, row-level policies and guarded demo seed. Use a disposable database. The separate `npm run db:seed` command resets data.
 
-cp .env.example .env
-# Set AUTH_SECRET: openssl rand -base64 32
-
-docker compose up -d
-npm install
-npm run db:migrate
-npm run db:seed
-npm run dev -- -p 3005
-```
-
-Demo login: organization `demo-firm`, `admin@demo.com` / `password123`. Local dev uses port **3005** (see `.env.example` `AUTH_URL`); Docker stack quick start uses port 3000.
+For a quick check without a database, follow the [billing example](README.md#quick-start).
 
 ## Making changes
 

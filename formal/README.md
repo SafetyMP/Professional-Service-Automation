@@ -1,0 +1,19 @@
+# Billing verification
+
+[Documentation](../docs/README.md) · [Friday billing review](../README.md#try-the-friday-billing-review)
+
+## Ledger and reservations
+
+Finance can check how an invoice affects the register at each lifecycle status. The billing kernel reads Lean’s classification of DRAFT as reserved and SENT or PAID as realized. Lean proves that every ledger of nonnegative integer-cent subtotals partitions exactly into reserved and realized value, that issuing moves the reservation to realized value and that payment preserves that value. The application uses the generated classification in reporting and the Friday billing review. [Proof and generator](InvoiceLedger.lean) · [Billing kernel](../lib/billing/realization.ts) · [Kernel tests](../tests/contract-billing.test.ts)
+
+The [contract reservation rule](ContractReservation.lean) checks whether the committed balance plus a draft fits the contract ceiling. The [progress calculation](ProgressBilling.lean) rounds earned value to cents for a nonnegative contract and percentage with a positive scale.
+
+## Posting and journal balance
+
+The [journal model](JournalBalance.lean) shows that signed debits and credits balance exactly when the receivable header equals the service and expense amounts combined.
+
+The draft writer rounds each line to cents before summing the invoice subtotal. The CI command `npm run verify:posting` passes the actual posting adapter’s results to Lean for positive and negative inputs, every subcent remainder, and the storage boundary. Two half-cent charges post as two cents. Database isolation, existing posted records, other JavaScript currency calculations, and confirmation of actual payment require separate evidence. [Posting check](InvoicePosting.lean)
+
+## Run the checks
+
+With Elan installed, run `npm run verify:lean` from the repository root. CI uses the version in `lean-toolchain` to check the proofs and compare the generated runtime table byte for byte. After changing the invoice classification, run `lean --run formal/InvoiceLedger.lean --write` and review the table diff.

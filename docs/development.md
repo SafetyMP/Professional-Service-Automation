@@ -12,7 +12,7 @@ specs/domain/     Billing, profitability, and entity rules
 tests/            Vitest unit tests
 ```
 
-**Multi-tenancy:** All database access goes through `withOrgContext()` in `lib/tenancy/with-org-context.ts`, which sets PostgreSQL session variable `app.current_org_id` for row-level security.
+**Multi-tenancy:** Organization-scoped queries use `withOrgContext()` in `lib/tenancy/with-org-context.ts`, which sets PostgreSQL session variable `app.current_org_id` for row-level security.
 
 **Module boundaries:** Domain modules must not import each other's internals. Cross-domain calls go through public `service.ts` files. Enforced by `scripts/check-boundaries.ts`.
 
@@ -28,19 +28,27 @@ tests/            Vitest unit tests
 
 ## Local setup
 
-See [README.md](../README.md) for the full quick start. Minimum path:
+Use Node.js 22, npm 10.9.2 and Docker Compose. The [database container](../docker-compose.yml) exposes PostgreSQL 16 on `127.0.0.1:5440`. Use a fresh volume so initialization creates the restricted `psa_app` role.
 
 ```bash
-cp .env.example .env          # set AUTH_SECRET
-docker compose up -d
-npm install
+git clone https://github.com/SafetyMP/Professional-Service-Automation.git
+cd Professional-Service-Automation
+cp .env.example .env
+openssl rand -base64 32
+```
+
+Set `AUTH_SECRET` in the local `.env` to the generated value and keep it private. Check that both database URLs point to the disposable database and that `AUTH_URL` is `http://localhost:3005`. Leave accounting credentials unset for the demo.
+
+```bash
+docker compose up -d --wait
+npm ci
 npm run db:migrate
 ./node_modules/.bin/prisma db execute --file prisma/rls.sql
 node --env-file=.env --import tsx scripts/seed-demo.ts --if-empty
 npm run dev -- -p 3005
 ```
 
-After seeding a fresh local database, sign in with `admin@demo.com` / `password123` (org: `demo-firm`).
+Open [localhost:3005](http://localhost:3005) and use organization `demo-firm` with `admin@demo.com` or `manager@demo.com` and password `password123`. Use these public credentials only on a local machine. The [local case](http://localhost:3005/case) and [technical guide](http://localhost:3005/case/technical?progress=50&treatment=issue&trial=voided#selected) also work without signing in.
 
 **Use a disposable database.** The command above skips populated databases. Omitting `--if-empty` runs a full reset and invalidates existing sessions.
 
@@ -76,6 +84,8 @@ npm run check:boundaries  # import boundaries
 ```
 
 Tests live in `tests/` (Vitest) and `e2e/` (Playwright). CI runs E2E smoke tests after every verify + build.
+
+To reproduce the [Friday case](../README.md#try-the-friday-billing-review), run `npx tsx scripts/record-billing-case.ts --check`. For the local database, `npm run tenancy` exercises visibility under the application role. Run `npm run screenshots` against the seeded workspace to refresh captures.
 
 ## Database
 

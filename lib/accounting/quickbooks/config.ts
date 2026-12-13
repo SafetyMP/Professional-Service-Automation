@@ -1,3 +1,5 @@
+import { canStoreAccountingTokens, requireTokenStorage } from "@/lib/crypto/token-vault";
+
 export const QUICKBOOKS_AUTHORIZE_URL =
   "https://appcenter.intuit.com/connect/oauth2";
 export const QUICKBOOKS_TOKEN_URL =
@@ -17,7 +19,9 @@ export function getQuickBooksApiBase(): string {
 }
 
 export function isQuickBooksConfigured(): boolean {
-  return Boolean(process.env.QUICKBOOKS_CLIENT_ID && process.env.QUICKBOOKS_CLIENT_SECRET);
+  return Boolean(
+    process.env.QUICKBOOKS_CLIENT_ID && process.env.QUICKBOOKS_CLIENT_SECRET && canStoreAccountingTokens(),
+  );
 }
 
 export function requireQuickBooksConfig() {
@@ -28,5 +32,6 @@ export function requireQuickBooksConfig() {
       "QuickBooks OAuth is not configured. Set QUICKBOOKS_CLIENT_ID and QUICKBOOKS_CLIENT_SECRET.",
     );
   }
+  requireTokenStorage();
   return { clientId, clientSecret };
 }

@@ -65,7 +65,8 @@ export default async function AccountingSettingsPage({
             {!xeroReady && (
               <p className="text-sm text-[var(--color-muted-foreground)]">
                 Set <code>XERO_CLIENT_ID</code> and <code>XERO_CLIENT_SECRET</code> in your
-                environment. Redirect URI:{" "}
+                environment. In production, also set <code>ACCOUNTING_TOKEN_ENCRYPTION_KEY</code>.
+                Redirect URI:{" "}
                 <code>{authUrl}/api/integrations/xero/callback</code>
               </p>
             )}
@@ -111,7 +112,8 @@ export default async function AccountingSettingsPage({
             {!quickbooksReady && (
               <p className="text-sm text-[var(--color-muted-foreground)]">
                 Set <code>QUICKBOOKS_CLIENT_ID</code> and <code>QUICKBOOKS_CLIENT_SECRET</code> in
-                your environment. Redirect URI:{" "}
+                your environment. In production, also set <code>ACCOUNTING_TOKEN_ENCRYPTION_KEY</code>.
+                Redirect URI:{" "}
                 <code>{authUrl}/api/integrations/quickbooks/callback</code>
               </p>
             )}

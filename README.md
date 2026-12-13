@@ -85,7 +85,8 @@ docker compose up -d
 
 npm install
 npm run db:migrate
-npm run db:seed
+./node_modules/.bin/prisma db execute --file prisma/rls.sql
+node --env-file=.env --import tsx scripts/seed-demo.ts --if-empty
 
 npm run dev -- -p 3005
 # http://localhost:3005
@@ -111,21 +112,24 @@ See [`.env.example`](.env.example):
 | `DIRECT_URL` | Direct Postgres URL for migrations (`postgres` superuser) |
 | `AUTH_SECRET` | Session signing secret (required) |
 | `AUTH_URL` | Public app URL (e.g. `http://localhost:3005`) |
+| `ACCOUNTING_TOKEN_ENCRYPTION_KEY` | Required in production before Xero or QuickBooks can connect or refresh. Supply the same stable random secret of at least 32 characters on every instance. Retain the original key to read encrypted tokens. Legacy plaintext rows remain readable and are encrypted on the next keyed write. |
 | `XERO_CLIENT_ID` / `XERO_CLIENT_SECRET` | Optional — Xero OAuth |
 | `QUICKBOOKS_CLIENT_ID` / `QUICKBOOKS_CLIENT_SECRET` | Optional — QuickBooks OAuth |
 | `QUICKBOOKS_ENV` | `sandbox` (default) or `production` |
 
-Local Docker Postgres listens on **port 5440** (mapped from container 5432).
+Local Docker Postgres listens on **127.0.0.1:5440** (mapped from container 5432).
 
 ## Deploy
 
-For production or a one-command demo stack (Postgres + app in Docker):
+Use a fresh local database for this Docker demo. Both database roles have public development passwords.
 
 ```bash
 export AUTH_SECRET="$(openssl rand -base64 32)"
-docker compose -f docker-compose.stack.yml up --build -d
+SEED_DEMO=true docker compose -f docker-compose.stack.yml up --build -d
 # http://localhost:3000 — demo-firm / admin@demo.com / password123
 ```
+
+The stack publishes only the app on loopback. Container seeding is off by default. Opting in adds demo accounts only when there are no organizations or users. The separate `npm run db:seed` development command resets data.
 
 See [`docs/deploy.md`](docs/deploy.md) for Railway, Fly.io, manual Node deployment, and the production checklist.
 

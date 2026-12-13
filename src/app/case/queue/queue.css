@@ -86,3 +86,15 @@
   .bq .bq-label {font-size:11px}
   .bq-switch button {font-size:13px}
 }
+.bq nav>div {flex-wrap:wrap; gap:4px 12px}
+.bq nav strong {margin-right:auto}
+.bq nav button {color:#f3d59f; text-decoration:underline; text-underline-offset:4px; padding:0}
+.bq .bq-credit {margin:16px 0; font-size:15px}
+.bq-credit p {margin-top:4px; color:var(--muted)}
+.bq-credit .bq-switch {display:grid; grid-template-columns:repeat(4,1fr); margin:12px 0 6px}
+.bq-credit .bq-entry:last-child {color:var(--forest); border:none; font-weight:600}
+@media(max-width:700px){
+  .bq-credit .bq-switch {grid-template-columns:repeat(2,1fr)}
+  .bq .bq-credit {font-size:14px}
+  .bq nav strong {width:100%}
+}

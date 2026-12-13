@@ -41,6 +41,23 @@ for (const width of [390, 1280]) {
       await expect(status).toContainText(text);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
+    await button("Credit note case").click();
+    await button("Pending $1,600").press("Enter");
+    await expect(status).toContainText("$1,600 over acceptance");
+    await expect(status).toContainText("pending");
+    await button("Posted $600").click();
+    await expect(status).toContainText("$1,000 over acceptance");
+    await expect(page.getByRole("region", { name: "Credit evidence" })).toContainText("P-8");
+    const [creditFile] = await Promise.all([
+      page.waitForEvent("download"), page.getByRole("link", { name: "Download register" }).click(),
+    ]);
+    const snapshot = JSON.parse(await readFile(await creditFile.path(), "utf8"));
+    expect(snapshot.orders[0].credits.map((c: { status: string }) => c.status)).toEqual(["posted", "pending"]);
+    await button("Posted $1,600").click();
+    await expect(status).toContainText("Fully committed");
+    await button("Reset case").click();
+    await expect(status).toContainText("$1,600 over acceptance");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(writes).toEqual([]);
     await page.getByRole("link", { name: /Single-draft case/ }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Should Finance hold D-042?");

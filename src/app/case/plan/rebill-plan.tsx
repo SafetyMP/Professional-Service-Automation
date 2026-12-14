@@ -63,8 +63,8 @@ export function RebillPlan({ queueHref }: { queueHref: string }) {
     <header data-case-opening="psa">
       <p className="rp-kicker">Warehouse redesign &nbsp; / &nbsp; WD-14 &nbsp; / &nbsp; Simulation</p>
       <h1>Two teams want to bill {usd(row.reservedCents)}.</h1>
-      <p>The client cut sign-off from {previous.acceptedBps / 100}% to 35% of a {usd(row.contractCents)} contract.
-        With {usd(row.netIssuedCents)} already billed, <strong>only {usd(headroom)} remains.</strong> As project accountant, how much can you keep in this billing cycle without overcharging?</p>
+      <p>The client cut sign-off from <s>{previous.acceptedBps / 100}%</s> to <ins>35%</ins> of a {usd(row.contractCents)} contract.
+        With {usd(row.netIssuedCents)} already billed, <strong>only {usd(headroom)} remains.</strong> As project accountant, what can you bill without overcharging?</p>
     </header>
     <div className="rp-desk">
       <section className="rp-edit" aria-labelledby="rp-requests">
@@ -82,7 +82,7 @@ export function RebillPlan({ queueHref }: { queueHref: string }) {
             onChange={event => setAmounts(amounts.map((x, index) => index === i ? Number(event.target.value) : x))} />
           <span><small>{line.id} · {usd(line.amountCents)} requested</small><small>{usd(line.deferredCents)} deferred</small></span>
         </label>)}
-        <p className="rp-note">PSA checks both requests against one client limit. The original drafts still reserve {usd(row.reservedCents)} until Finance changes them.</p>
+        <p className="rp-note">Both teams draw on one client approval. The original drafts still reserve {usd(row.reservedCents)} until Finance changes them.</p>
       </section>
       <section className="rp-ledger" aria-labelledby="rp-tally" data-over={over}>
         <div className="rp-kicker" id="rp-tally">Finance check &nbsp; / &nbsp; 31 Jul 2026</div>
@@ -105,7 +105,7 @@ export function RebillPlan({ queueHref }: { queueHref: string }) {
           <div><dt>With proposed drafts</dt><dd>{usd(plan.totalCents)}</dd></div>
           <div><dt>Client sign-off · A3</dt><dd>{usd(row.acceptedCents)}</dd></div>
         </dl>
-        {over ? <p className="rp-locked">A plan within the limit unlocks a memo for Finance.</p> :
+        {over ? <p className="rp-locked">Bring the total within the limit to get a Finance memo.</p> :
           <a download="WD-14-proposal.txt" className="rp-export"
             href={"data:text/plain;charset=utf-8," + encodeURIComponent(memo(plan))}>Download Finance memo ↓</a>}
       </section>

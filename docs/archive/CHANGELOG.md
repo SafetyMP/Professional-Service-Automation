@@ -7,20 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
 ### Added
 
-- Model replacement draft amounts against the latest acceptance in the Friday close demo and the local register tool.
-
-### Security
-
-- Override transitive Dependabot CVEs: mysql2 3.24.3, hono 4.12.34, @hono/node-server 1.19.17, fast-uri 3.1.7, browserslist 4.28.9, brace-expansion 1.1.18 / 5.0.9.
-- Pin `node:22-alpine` and `postgres:16-alpine` images to registry digests.
-- Least-privilege GitHub token permissions: CodeQL defaults to `contents: read` with `security-events: write` on the analyze job; Release grants `packages: write` only on the publish job.
+- Compare proposed drafts from two project leads in Friday close. See how much work the firm could still bill under a corrected sign-off and download a memo for Finance.
+- Review multiple orders locally, reconcile posted and pending credits against issued invoices, and try a complete set of replacement amounts for one approval revision.
+- Check reservations and posted invoice amounts with Lean and compare the runtime calculations with recorded trials.
 
 ### Changed
 
-- Bump safe npm patch/minor dependencies (Next.js 16.3.4, Auth.js, Playwright, hook-form, lucide-react, TanStack Query, Zod, TypeScript types, tsx). Prisma stays on 7.8.x; `pg` remains pinned below 8.19. Vitest stays on 4.1.9 (npm arborist peer crash on 4.1.11).
-- Pin GitHub Actions to immutable commit SHAs (CodeQL v4.37.9, checkout v7.0.1, setup-node v7.0.0, Docker and Scorecard actions).
+- The public demo and guest home now open the planning worksheet. The exception queue, credit review and single-draft exercise remain available.
+- Group setup, deployment and accounting guides by task. Move community files to `.github/` and past design notes to `docs/archive/`.
+- Refresh locked dependencies, pin Docker base images and GitHub Actions, and narrow workflow permissions. See the lockfile and workflows for the precise versions.
 
 ## [0.5.0] - 2026-07-08
 

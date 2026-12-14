@@ -8,14 +8,30 @@ async function checkDemo() {
   const site = pathToFileURL(resolve("out/index.html")).href;
   try {
     for (const width of [390, 1280]) {
-      const page = await browser.newPage({ viewport: { width, height: 844 } });
+      const page = await browser.newPage({ acceptDownloads: false, viewport: { width, height: 844 } });
       const problems: string[] = [];
+      page.on("download", () => problems.push("Unexpected file transfer"));
       page.on("pageerror", error => problems.push(error.message));
       const link = (name: string | RegExp) => page.getByRole("link", { name });
       const button = (name: string) => page.getByRole("button", { name });
       const status = page.getByRole("status");
       await page.goto(site);
+      await expect(status).toContainText("$2,000 available");
+      await button("Read the client correction").click();
+      await expect(status).toContainText("$7,000 over");
       await button("Split $3,000").click();
+      await button("Ask Jo and Sam").click();
+      const memo = page.getByRole("region", { name: "Finance memo" });
+      await expect(memo).toContainText("Sam Reed requested more");
+      await button("Match confirmed work").click();
+      await button("Preview replacement").click();
+      await expect(memo).toContainText("commitments to $21,000");
+      await button("−1 bp").click();
+      await expect(page.getByTestId("technical-evidence")).toContainText("$6.00 over");
+      await link(/Restore approval/).click();
+      await expect(page.getByTestId("technical-evidence")).toContainText("Exact fit");
+      await expect(memo).toContainText("commitments to $21,000");
+      await expect(page.locator("a[download]")).toHaveCount(0);
       await link("Inspect the register").click();
       await expect(link(/WD-14/)).toHaveAttribute("aria-current", "page");
       await expect(status).toContainText("$7,000 over acceptance");
@@ -38,12 +54,12 @@ async function checkDemo() {
       await expect(status).toContainText("Fully committed");
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await link("Back to plan").click();
-      await expect(status).toContainText("$7,000 over");
+      await expect(status).toContainText("$2,000 available");
 
       await page.goto(site + "?progress=50&treatment=issue&trial=voided#technical/selected");
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Trace the billing decision");
       await link("Back to Friday close").click();
-      await expect(status).toContainText("$7,000 over");
+      await expect(status).toContainText("$2,000 available");
       assert.deepEqual(problems, []);
       await page.close();
       console.log("Friday close and technical return passed at " + width + "px");

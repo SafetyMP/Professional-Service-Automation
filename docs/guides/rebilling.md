@@ -2,7 +2,7 @@
 
 [Friday close demo](https://safetymp.github.io/Professional-Service-Automation/) · [Guide index](../README.md)
 
-A consulting client reduced its approval from 50% to 35% on a $60,000 contract. The new $21,000 ceiling covers $18,000 already issued and leaves $3,000. Jo and Sam each drafted against an earlier approval. Finance needs one proposal across both teams.
+At 08:00 the client’s 50% approval covers $30,000 on a $60,000 contract. With $28,000 already issued or reserved, $2,000 remains. Select **Read the client correction** to apply the new 35% sign-off at 10:00. The new $21,000 ceiling covers $18,000 already issued and leaves $3,000. Jo and Sam each drafted against an earlier approval. Remove D-042 in preview. Even after releasing $6,000, the smaller draft still puts the project $1,000 over. Remove D-043 as well to see the $3,000 of available capacity. Restore both drafts and compare replacements.
 
 | Choice | New drafts | With issued invoices | Consequence |
 | --- | ---: | ---: | --- |
@@ -10,7 +10,11 @@ A consulting client reduced its approval from 50% to 35% on a $60,000 contract. 
 | Defer all | $0 | $18,000 | $3,000 of possible billing left unused |
 | Split $3,000 | $1,800 + $1,200 | $21,000 | Fits exactly, subject to scope confirmation |
 
-Adjust either slider in $100 steps to explore other splits. The preset uses the two original request sizes in proportion. Your contract may call for a different allocation. Download the memo when the numbers fit. It records the proposed reductions, the original draft references and a replay command. Original drafts still reserve the full amount until Finance acts.
+Choose **Split $3,000** and open the **Finance memo** below the worksheet. Ask Jo and Sam about scope. In this simulation, the leads can substantiate $1,900 for the layout drawings and $1,100 for the receiving plan. The proportional split assigns Sam $100 too much despite fitting the overall limit.
+
+Move the sliders in $100 steps or choose **Match confirmed work**. Compare holding the original drafts with previewing replacements. Holding leaves the original $10,000 reserved. A replacement would bring commitments to $21,000. Finance must still verify the purchase order. Original drafts stay intact throughout the simulation.
+
+Use **Technical** to change the acceptance in basis points. With the proposed $3,000 split, lowering acceptance from 3,500 to 3,499 basis points leaves a $6 excess. **Restore approval and return to the plan** preserves the Finance decision. **Reset to A2** restarts the exercise.
 
 ## Check a local file
 

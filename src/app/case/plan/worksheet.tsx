@@ -4,6 +4,7 @@ import "./plan.css";
 export function WorksheetNav({ href, registerOpen }: { href: string; registerOpen?: boolean }) {
   return <nav aria-label="Project accounting">
     <span><i aria-hidden="true" />Friday close</span>
+    {!registerOpen && <a className="rp-tech-link" href="#technical-title">Technical</a>}
     <a href={href}>{registerOpen
       ? <><span aria-hidden="true">← </span>Back to plan</>
       : <>Inspect the register <span aria-hidden="true">→</span></>}</a>
@@ -20,6 +21,5 @@ export function readSplit(value?: string | string[] | null): number[] {
 }
 
 export function withSplit(href: string, amounts: number[]) {
-  if (amounts.every((amount, index) => amount === requests[index])) return href;
   return href + (href.includes("?") ? "&" : "?") + "split=" + amounts.map(x => x / 10000).join("-");
 }

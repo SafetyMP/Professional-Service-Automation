@@ -6,9 +6,11 @@ Project leads confirm what a consulting client accepted. Finance checks both tea
 
 ## What can we bill this cycle?
 
-Two teams want to bill $10,000. A client correction leaves only $3,000 available. In the demo, compare keeping both requests with deferring all work. Then propose a split and download a memo showing each lead what to revise. The figures are fictional. The demo changes no invoices.
+Two teams want to bill $10,000. Both drafts fit until the client calls. Read the correction, remove one reservation at a time, then negotiate a replacement. In the on-screen Finance memo, ask the project leads which work the client accepted. Compare holding the drafts with replacing them.
 
-[![Friday close showing both teams’ requests and the $7,000 overage.](docs/images/friday-close.png)](https://safetymp.github.io/Professional-Service-Automation/)
+**Technical** lets you test a different sign-off against your plan. Restore the approval to resume the same decision. The figures are fictional and no invoices change.
+
+[![Friday close showing both teams’ requests and $2,000 available under the original approval.](docs/images/friday-close.png)](https://safetymp.github.io/Professional-Service-Automation/)
 
 ## Quick start
 

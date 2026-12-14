@@ -140,9 +140,11 @@ export function BillingReview() {
           </figure>
         </div>
         <div className="mt-5 border-t border-[#d9d0bf] pt-4">
-          <h3 className="font-semibold">Send the next accountant the exception</h3>
+          <h3 className="font-semibold">Review the next accountant’s note</h3>
           <p className="my-2 text-sm">The note records the selected acceptance, commitments, purchase-order mismatch and who reconciles them. It is a synthetic handoff, not an invoice or instruction to send one.</p>
-          <a className={`${linkStyle} inline-flex min-h-11 items-center`} download="synthetic-billing-exception-D-042.txt" href={`data:text/plain;charset=utf-8,${encodeURIComponent(billingException(progress, treatment))}`}>Download billing exception</a>
+          <section aria-label="Billing exception" className="space-y-2 bg-[#f2eee5] p-4 text-sm">
+            {billingException(progress, treatment).split("\n").map(line => <p key={line}>{line}</p>)}
+          </section>
         </div>
         <p className="mt-5 text-sm font-semibold">Try another choice above. Each starts with the same open draft, date and signed progress.</p>
         <button type="button" onClick={() => update({ treatment: null, previous: null })} className="mt-2 cursor-pointer text-sm text-[#674914] underline underline-offset-4">Back to the open draft</button>

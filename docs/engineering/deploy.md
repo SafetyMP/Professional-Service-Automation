@@ -14,14 +14,14 @@ Fresh policy installation grants `psa_app` schema usage and row operations on th
 
 ## Docker Compose (full stack)
 
-Use a fresh, disposable database volume. The database uses public development passwords and stays on the Compose network. Only the app is published, on the host’s IPv4 loopback interface.
+Run the [full stack](../../docker/compose.stack.yml) commands from the repository root. Keep `--project-directory .` so Compose resolves build paths, the initialization script and the project name from that directory. Use a fresh, disposable database volume. The database uses public development passwords and stays on the Compose network. Only the app is published, on the host’s IPv4 loopback interface.
 
 ```bash
 export AUTH_SECRET="$(openssl rand -base64 32)"
-SEED_DEMO=true docker compose -f docker-compose.stack.yml up --build -d
+SEED_DEMO=true docker compose --project-directory . -f docker/compose.stack.yml up --build -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and sign in:
+Open [the local sign-in page](http://localhost:3000/login) and enter your demo credentials.
 
 | Field | Value |
 |-------|-------|
@@ -67,7 +67,7 @@ services:
 Set `QUICKBOOKS_ENV=production` only for a live QuickBooks connection. Validate the merged configuration with [quiet mode](https://docs.docker.com/reference/cli/docker/compose/config/) to avoid printing resolved credentials. Include your deployment's other override files before the accounting override.
 
 ```bash
-docker compose -f docker-compose.stack.yml -f "$HOME/psa-accounting.yaml" config --quiet
+docker compose --project-directory . -f docker/compose.stack.yml -f "$HOME/psa-accounting.yaml" config --quiet
 ```
 
 Use the same file order on every `up` or redeploy. Compose validation cannot check that the key matches stored tokens. Register the callback at your public `AUTH_URL` followed by `/api/integrations/xero/callback` or `/api/integrations/quickbooks/callback` before connecting in **Settings → Accounting**.
@@ -75,9 +75,9 @@ Use the same file order on every `up` or redeploy. Compose validation cannot che
 ### Logs and teardown
 
 ```bash
-docker compose -f docker-compose.stack.yml logs -f app
-docker compose -f docker-compose.stack.yml down        # keep data volume
-docker compose -f docker-compose.stack.yml down -v   # delete data
+docker compose --project-directory . -f docker/compose.stack.yml logs -f app
+docker compose --project-directory . -f docker/compose.stack.yml down        # keep data volume
+docker compose --project-directory . -f docker/compose.stack.yml down -v   # delete data
 ```
 
 ## Docker image only

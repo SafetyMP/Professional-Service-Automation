@@ -18,4 +18,4 @@ body:
     attributes:
       label: Context
       description: Environment, version, or steps you've already tried (optional)
-      placeholder: v0.1.2, docker-compose.stack.yml, SEED_DEMO=false
+      placeholder: v0.1.2, docker/compose.stack.yml, SEED_DEMO=false

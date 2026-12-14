@@ -56,6 +56,26 @@ async function checkDemo() {
       await page.getByRole("link", { name: "Technical", exact: true }).click();
       await button("−1 bp").click();
       await expect(page.getByTestId("technical-evidence")).toContainText("$6.00 over");
+      const trace = page.getByRole("region", { name: "Trace the calculation" });
+      await expect(trace).toContainText("commitment-excess");
+      await expect(trace).toContainText("overcommittedCents = 600");
+      const repo = "https://github.com/SafetyMP/Professional-Service-Automation";
+      const paths = ["", "src/app/case/plan/technical-check.tsx", "src/app/case/queue/register.json",
+        "lib/billing/review-register.ts", "lib/billing/progress-earned.generated.ts",
+        "tests/review-register.test.ts", "lib/billing/service.ts"];
+      const sources = trace.getByRole("link");
+      await expect(sources).toHaveCount(paths.length);
+      for (const [index, path] of paths.entries()) {
+        const source = sources.nth(index);
+        const href = await source.getAttribute("href");
+        assert.equal(href?.split("#")[0], path ? repo + "/blob/main/" + path : repo);
+        await expect(source).toHaveAttribute("target", "_blank");
+        await expect(source).toHaveAttribute("rel", "noopener noreferrer");
+      }
+      await button("+1 bp").click();
+      await expect(trace).toContainText("within-limit");
+      await expect(trace).toContainText("overcommittedCents = 0");
+      await button("−1 bp").click();
       await link(/Restore approval/).click();
       await expect(page.getByTestId("technical-evidence")).toContainText("Exact fit");
       await expect(memo).toContainText("commitments to $21,000");
@@ -95,6 +115,15 @@ async function checkDemo() {
 
       await page.goto(site + "?progress=50&treatment=issue&trial=voided#technical/selected");
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Trace the billing decision");
+      await expect(link("PSA on GitHub")).toHaveAttribute("href", repo);
+      const lookup = link("Project and invoice lookup");
+      await expect(lookup).toHaveAttribute("href", repo + "/blob/main/lib/billing/service.ts#L400-L451");
+      await expect(lookup).toHaveAttribute("target", "_blank");
+      await expect(lookup).toHaveAttribute("rel", "noopener noreferrer");
+      await button("Count commitments").click();
+      await expect(link("Progress billing formula")).toHaveAttribute("href", repo + "/blob/main/lib/billing/contract-billing.ts#L8-L34");
+      await button("Apply the decision").click();
+      await expect(link("Issue transaction and audit entry")).toHaveAttribute("href", repo + "/blob/main/lib/billing/service.ts#L639-L664");
       await link("Back to Friday close").click();
       await expect(status).toContainText("$2,000 left after billing both teams");
       assert.deepEqual(problems, []);

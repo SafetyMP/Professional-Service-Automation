@@ -4,7 +4,7 @@ Thank you for your interest in contributing to Professional Service Automation (
 
 ## Before you start
 
-1. Read [`README.md`](../README.md) for setup and environment variables.
+1. Read [`README.md`](../README.md) for the code map and quick start.
 2. Skim [`AGENTS.md`](../AGENTS.md) for the developer contract, module boundaries, and verification gate.
 3. Review [`specs/product/mvp-scope.md`](../specs/product/mvp-scope.md) to see what is in scope for Phase 1 vs Phase 2.
 

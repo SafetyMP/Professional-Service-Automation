@@ -2,11 +2,16 @@
 
 import { useState } from "react";
 import { reviewRegister } from "@/lib/billing/review-register";
+import { billingRepo, billingSource } from "../billing-source";
 import register from "../queue/register.json";
 
 const warehouse = register.orders[0];
 const price = new Intl.NumberFormat("en-US", { currency: "USD", style: "currency" });
 const usd = (amount: number) => price.format(amount / 100);
+
+function Source({ file, label }: { file?: string; label: string }) {
+  return <a href={file ? billingSource + file : billingRepo} target="_blank" rel="noopener noreferrer">{label} ↗</a>;
+}
 
 export function TechnicalCheck({ revised, amounts }: { revised: boolean; amounts: number[] }) {
   const revisions = revised ? warehouse.revisions : warehouse.revisions.slice(0, -1);
@@ -40,7 +45,28 @@ export function TechnicalCheck({ revised, amounts }: { revised: boolean; amounts
           : result.availableCents ? usd(result.availableCents) + " available" : "Exact fit"}</b>
       </div>
     </div>
-    <p>Only positive draft amounts enter this test. The register rounds the accepted share to cents. It cannot verify delivery or payment.</p>
+    <section aria-labelledby="source-trace" className="rp-source">
+      <header>
+        <h3 id="source-trace">Trace the calculation</h3>
+        <Source label="Professional-Service-Automation on GitHub" />
+      </header>
+      <div className="rp-output" aria-live="polite">
+        <code>{warehouse.id} / {current.id} · acceptedBps = {bps}</code>
+        <strong>{result.reason}</strong>
+        <code>overcommittedCents = {result.overcommittedCents}</code>
+        <code>availableCents = {result.availableCents}</code>
+      </div>
+      <p><Source file="src/app/case/plan/technical-check.tsx" label="TechnicalCheck" /> copies the
+        {" "}<Source file="src/app/case/queue/register.json" label="register.json fixture" /> and assigns positive
+        replacement drafts to {current.id}. Only this copy receives the slider value.</p>
+      <p><Source file="lib/billing/review-register.ts#L57-L116" label="reviewRegister → assess" /> rounds accepted
+        value to cents via <Source file="lib/billing/progress-earned.generated.ts" label="earnedProgressCents" />.
+        Issued amounts above approval take precedence over an excess caused by open drafts.</p>
+      <p><Source file="tests/review-register.test.ts#L133-L145" label="review-register.test.ts" /> checks both sides
+        of 3,500 bp with $3,000 in replacement drafts. One step changes approval by $6.</p>
+      <p><strong>Connected app only.</strong> <Source file="lib/billing/service.ts#L422-L490" label="generateContractDraftInvoice" /> reads
+        stored invoice totals before creating a draft. This replay makes no database writes and cannot verify delivery or payment.</p>
+    </section>
     <a href="#worksheet" onClick={event => {
       setBps(current.acceptedBps);
       event.currentTarget.closest("details")?.removeAttribute("open");

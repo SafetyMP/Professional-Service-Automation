@@ -9,10 +9,11 @@ src/app/          Next.js App Router (pages, server actions, API routes)
 lib/<domain>/     Domain services (business logic, Prisma access)
 prisma/           Schema, migrations, RLS policies
 specs/domain/     Billing, profitability, and entity rules
-tests/            Vitest unit tests
+tests/            Vitest unit tests and test configuration
+tests/e2e/        Playwright browser tests
 ```
 
-**Multi-tenancy:** Organization-scoped queries use `withOrgContext()` in `lib/tenancy/with-org-context.ts`, which sets PostgreSQL session variable `app.current_org_id` for row-level security.
+**Multi-tenancy.** [`withOrgContext()`](../../lib/tenancy/with-org-context.ts) sets `app.current_org_id` for the current Prisma transaction. [PostgreSQL row-level security policies](../../prisma/rls.sql) use this value to restrict access to the organization.
 
 **Module boundaries:** Domain modules must not import each other's internals. Cross-domain calls go through public `service.ts` files. Enforced by `scripts/check-boundaries.ts`.
 
@@ -48,7 +49,7 @@ node --env-file=.env --import tsx scripts/seed-demo.ts --if-empty
 npm run dev -- -p 3005
 ```
 
-Open [localhost:3005](http://localhost:3005) and use organization `demo-firm` with `admin@demo.com` or `manager@demo.com` and password `password123`. Use these public credentials only on a local machine. The [rebilling planner](http://localhost:3005/case/plan), [local case](http://localhost:3005/case) and [technical guide](http://localhost:3005/case/technical?progress=50&treatment=issue&trial=voided#selected) also work without signing in.
+The home page sends signed-out visitors to the billing simulation. To use the connected application, open [localhost:3005/login](http://localhost:3005/login) and use organization `demo-firm` with `admin@demo.com` or `manager@demo.com` and password `password123`. Use these public credentials only on a local machine. The [rebilling planner](http://localhost:3005/case/plan), [local case](http://localhost:3005/case) and [technical guide](http://localhost:3005/case/technical?progress=50&treatment=issue&trial=voided#selected) also work without signing in.
 
 **Use a disposable database.** The command above skips populated databases. Omitting `--if-empty` runs a full reset and invalidates existing sessions.
 
@@ -83,7 +84,7 @@ npm run lint              # ESLint
 npm run check:boundaries  # import boundaries
 ```
 
-Tests live in `tests/` (Vitest) and `e2e/` (Playwright). CI runs E2E smoke tests after every verify + build.
+The npm scripts load [Vitest](../../tests/vitest.config.mts) for [unit tests](../../tests/) and [Playwright](../../tests/playwright.config.ts) for [browser tests](../../tests/e2e/). Run `npm run test:e2e -- --list` to check browser test discovery without a server. CI runs these tests against a production build and a seeded database.
 
 To reproduce the [single-draft case](https://safetymp.github.io/Professional-Service-Automation/friday.html), run `npx tsx scripts/record-billing-case.ts --check`. For the local database, `npm run tenancy` exercises visibility under the application role. Run `npm run screenshots` against the seeded workspace to refresh captures.
 

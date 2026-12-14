@@ -18,6 +18,10 @@ Move the sliders in $100 steps or choose **Match confirmed work**. Compare holdi
 
 Use **Technical** to change the acceptance in basis points. With the proposed $3,000 split, lowering acceptance from 3,500 to 3,499 basis points leaves a $6 excess. **Restore approval and return to the plan** preserves the Finance decision. **Replay the morning** restarts the exercise.
 
+![Friday close asks Finance whether to bill, hold or bring both teams together before invoicing.](../images/friday-close.png)
+
+[SafetyMP · Why two project leads need one view of the client’s approval](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/psa.md) · [Try the posted credit case](https://safetymp.github.io/Professional-Service-Automation/?order=RD-07)
+
 ## Check a local file
 
 Prepare a [USD register](exception-queue.md) with the complete history and current reservations. Keep the file and output private. With [dependencies installed](../../README.md#quick-start), first review all orders, then propose replacements for one order.

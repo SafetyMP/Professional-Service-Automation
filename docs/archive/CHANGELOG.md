@@ -135,7 +135,7 @@ Phase 2 complete — demo-ready for professional services firms.
 
 ### Added
 
-- Docker deployment: `Dockerfile`, `docker-compose.stack.yml`, and [`docs/engineering/deploy.md`](../engineering/deploy.md)
+- Docker deployment: `Dockerfile`, [the full Compose stack](../../docker/compose.stack.yml), and [`docs/engineering/deploy.md`](../engineering/deploy.md)
 - README hero demo GIF and deploy quick-start section
 - Screenshots CI workflow (release, monthly schedule, manual dispatch)
 - GitHub Discussions with Q&A template

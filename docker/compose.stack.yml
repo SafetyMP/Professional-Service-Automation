@@ -1,8 +1,8 @@
 # Local demo only. Both database roles use development passwords.
-# Usage:
+# Run from the repository root so build paths, bind mounts and the project name stay consistent.
 #   export AUTH_SECRET="$(openssl rand -base64 32)"
-#   SEED_DEMO=true docker compose -f docker-compose.stack.yml up --build -d
-#   open http://localhost:3000  (demo-firm / admin@demo.com / password123)
+#   SEED_DEMO=true docker compose --project-directory . -f docker/compose.stack.yml up --build -d
+#   open http://localhost:3000/login  (demo-firm / admin@demo.com / password123)
 
 services:
   postgres:

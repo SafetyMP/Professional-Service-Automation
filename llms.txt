@@ -6,10 +6,11 @@ Community and Copilot agents: read AGENTS.md first. Factory overlay is docs/engi
 
 ## Docs
 
+- [README.md](README.md) for implementation entry points, setup and verification
+- [Documentation index](docs/README.md) for guides, specifications and architecture
 - [Friday close](docs/guides/rebilling.md) for the /case/plan proposal and read-only CLI
-
 - [Exception queue](docs/guides/exception-queue.md) for the synthetic /case/queue and read-only local register import
-- [README.md](README.md): Single-draft case at /case, linked technical trial inspector at /case/technical, local quick start
+- [Technical appendix](docs/README.md#technical-appendix) for the single-draft exercise at /case and trial inspector at /case/technical
 - [AGENTS.md](AGENTS.md): community contract and domain map
 - [docs/archive/DESIGN-PIVOT.md](docs/archive/DESIGN-PIVOT.md): realization-kernel positioning
 - [docs/engineering/factory-overlay.md](docs/engineering/factory-overlay.md): site/factory handoff (not the community lead)

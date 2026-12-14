@@ -1,14 +1,18 @@
 # Professional Service Automation
 
-Project leads confirm what a consulting client accepted. Finance checks both teams’ requests against that approval before sending the bill. This gives the firm a chance to resolve competing claims before a client disputes an invoice. The review accounts for issued invoices, pending and posted credits, open drafts and the sign-off each project lead used.
+Two project leads prepare invoices separately against the same client approval. If Finance first compares their requests after billing, the client may be the one who catches a duplicate claim. Friday close lets both leads reconcile the bill with Finance before it goes out, while there’s still time to bill the work the client accepted.
 
 **[Try Friday close](https://safetymp.github.io/Professional-Service-Automation/)** · [Documentation](docs/README.md) · [Set up the app](docs/engineering/development.md#local-setup)
 
+[SafetyMP · Why two project leads need one view of the client’s approval](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/psa.md)
+
 ## What can we bill this cycle?
 
-Two teams want to bill $10,000. A client correction leaves only $3,000 available. In the demo, compare keeping both requests with deferring all work. Then propose a split and download a memo showing each lead what to revise. The figures are fictional. The demo changes no invoices.
+Two teams want to bill $10,000. Both drafts fit until the client calls. Read the correction, remove one reservation at a time, then negotiate a replacement. In the on-screen Finance memo, ask the project leads which work the client accepted. Compare holding the drafts with replacing them. The controller can see both unsupported charges and accepted work left out of the bill.
 
-[![Friday close showing both teams’ requests and the $7,000 overage.](docs/images/friday-close.png)](https://safetymp.github.io/Professional-Service-Automation/)
+**Technical** lets you test a different sign-off against your plan. Restore the approval to resume the same decision. The figures are fictional and no invoices change.
+
+[![Friday close showing both teams’ requests and $2,000 available under the original approval.](docs/images/friday-close.png)](https://safetymp.github.io/Professional-Service-Automation/)
 
 ## Quick start
 

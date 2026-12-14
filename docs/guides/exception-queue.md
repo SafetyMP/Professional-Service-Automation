@@ -2,7 +2,7 @@
 
 [Try the public queue](https://safetymp.github.io/Professional-Service-Automation/?order=WD-14) · [Example input](../../src/app/case/queue/register.json) · [Review code](../../lib/billing/review-register.ts) · [Tests](../../tests/review-register.test.ts)
 
-The project accountant needs to know which invoices and open drafts depend on a changed client sign-off. Select **Inspect the register** from [Friday close](https://safetymp.github.io/Professional-Service-Automation/) to check the original requests. The tabs list orders by exposure. **Back to plan** restores the amounts you chose. The proposal never replaces the records you are checking. The public browser exercise uses only synthetic records. Switching orders resets a simulation. **Download review** keeps both the received order and your preview, including the IDs of any drafts you removed.
+The project accountant needs to know which invoices and open drafts depend on a changed client sign-off. Select **Inspect the register** from [Friday close](https://safetymp.github.io/Professional-Service-Automation/) to check the original requests. The tabs list orders by exposure. **Back to plan** restores the amounts you chose. The proposal never replaces the records you are checking. The public browser exercise uses only synthetic records. Switching orders resets a simulation. **Review accountant’s note** compares the received order with your preview, including the IDs of any drafts you removed. The note updates as you change the evidence.
 
 ## Try three decisions
 
@@ -25,7 +25,7 @@ A prior sign-off comparison holds the invoice register fixed. It does not recons
 | Posted $600 | $600 | $1,000 | $15,400 | $1,000 |
 | Posted $1,600 | $1,600 | $0 | $14,400 | $0 |
 
-In the split example, confirm posting P-8 against the source register. CN-9 still needs a posting record. Subtracting both credits would hide a $1,000 discrepancy. These are alternate snapshots of the order. Never concatenate them. **Download register** saves just the selected example for local replay. **Download review** keeps the received order alongside the result you previewed.
+In the split example, confirm posting P-8 against the source register. CN-9 still needs a posting record. Subtracting both credits would hide a $1,000 discrepancy. These are alternate snapshots of the order. Never concatenate them. Open the accountant’s note to compare the original invoice with the net balance, outstanding amount and posting reference. Switch the credit case while the note is open to see how the response changes.
 
 [Microsoft Dynamics 365 Project Operations](https://learn.microsoft.com/en-us/dynamics365/project-operations/proforma-invoicing/revise-project-invoices) creates a draft when revising a confirmed invoice. This exercise addresses a different point in the handoff. A project accountant can compare a corrected sign-off with an exported register and identify a credit that still needs posting evidence. The queue neither creates corrections nor establishes payment, customer receipt or cash refunds. No external accounting system was connected.
 
@@ -36,8 +36,6 @@ Use Node 22 and npm 10. From the repository root run these commands once for the
 ```sh
 npm ci
 npm run --silent review:register -- src/app/case/queue/register.json
-# After saving the synthetic RD-07 register in Downloads
-npm run --silent review:register -- "$HOME/Downloads/RD-07-register.json"
 ```
 
 Supply another UTF-8 JSON file in place of the sample path. Run the tool locally with a single organization's complete, de-identified export. It reads one regular file up to 1 MiB and prints JSON to standard output. The result retains document references, owner labels, amounts and history. Protect it as you would the input. Keep both outside version control. The command makes no provider calls, requires no credentials and changes no invoices.

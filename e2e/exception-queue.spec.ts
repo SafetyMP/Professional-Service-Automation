@@ -1,8 +1,7 @@
-import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 for (const width of [390, 1280]) {
-  test(`correction queue separates commitments and exports a reversible review at ${width}px`, async ({ page }) => {
+  test(`correction queue separates commitments and shows the accountant’s note at ${width}px`, async ({ page }) => {
     const writes: string[] = [];
     page.on("request", request => {
       if (request.method() !== "GET" || new URL(request.url()).pathname.startsWith("/api/")) writes.push(request.url());
@@ -22,14 +21,12 @@ for (const width of [390, 1280]) {
     await button("Void D-042").click();
     await expect(status).toContainText("$1,000 over acceptance");
     await expect(status).toContainText("D-043 (Sam Reed)");
-    const [download] = await Promise.all([
-      page.waitForEvent("download"), page.getByRole("link", { name: /Download review/ }).click(),
-    ]);
-    const data = JSON.parse(await readFile(await download.path(), "utf8"));
-    expect(data.asReceived.overcommittedCents).toBe(700000);
-    expect(data.preview.overcommittedCents).toBe(100000);
-    expect(data.preview.affectedDrafts).toEqual(["D-043"]);
-    expect(data.simulatedVoids).toEqual(["D-042"]);
+    await button("Review accountant’s note").click();
+    const note = page.getByRole("region", { name: "Accountant’s note" });
+    await expect(note).toContainText("As received · A3 · $28,000 committed · $7,000 over acceptance");
+    await expect(note).toContainText("Preview · $22,000 committed · $1,000 over acceptance");
+    await expect(note).toContainText("Sam Reed · D-043 still reserves $4,000");
+    await expect(note).toContainText("Removed in preview · D-042");
     await button("Void D-043").click();
     await expect(status).toContainText("$3,000 available");
     await button("Reset case").click();
@@ -50,11 +47,11 @@ for (const width of [390, 1280]) {
     await button("Posted $600").click();
     await expect(status).toContainText("$1,000 over acceptance");
     await expect(page.getByRole("region", { name: "Credit evidence" })).toContainText("P-8");
-    const [creditFile] = await Promise.all([
-      page.waitForEvent("download"), page.getByRole("link", { name: "Download register" }).click(),
-    ]);
-    const snapshot = JSON.parse(await readFile(await creditFile.path(), "utf8"));
-    expect(snapshot.orders[0].credits.map((c: { status: string }) => c.status)).toEqual(["posted", "pending"]);
+    await button("Review accountant’s note").click();
+    await expect(note).toContainText("$600 posted · $1,000 pending · $15,400 net");
+    await expect(note).toContainText("CN-8 · $600 · P-8");
+    await expect(note).toContainText("CN-9 · $1,000 · awaiting posting");
+    await expect(page.locator("a[download]")).toHaveCount(0);
     await button("Posted $1,600").click();
     await expect(status).toContainText("Fully committed");
     await button("Reset case").click();

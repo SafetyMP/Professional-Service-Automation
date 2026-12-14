@@ -99,10 +99,7 @@ function Review({ order }: { order: ReviewOrder }) {
   function toggle(id: string) {
     setVoids(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]);
   }
-  const handoff = {
-    synthetic: true, currency: "USD", asReceived, comparison: prior ? "Previous sign-off" : "Latest sign-off",
-    simulatedVoids: voids, preview: row, nextOwner: "Project accountant", nextStep: nextStep(row),
-  };
+  const [reviewOpen, setReviewOpen] = useState(false);
 
   return <article className="rp-desk" aria-label="Order review">
     <section className="rp-edit" aria-labelledby="record">
@@ -161,13 +158,20 @@ function Review({ order }: { order: ReviewOrder }) {
           <span>{inv.id} · Issued</span><strong>{money(inv.amountCents)}</strong>
         </div>)}
       </details>
-      <div className="bq-export">
-        <a download={row.id + "-review.json"} href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(handoff, null, 2))}>Download review ↓</a>
-        {order.id === "RD-07" ? <>
-          <a download="RD-07-register.json" href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(snapshot, null, 2))}>Download register</a>
-          <span>The review keeps the original and preview. The register replays the selected example in the local tool.</span>
-        </> : <span>Original record and simulation · JSON</span>}
-      </div>
+      <button className="rp-primary" aria-expanded={reviewOpen}
+        onClick={() => setReviewOpen(!reviewOpen)}>{reviewOpen ? "Close" : "Review"} accountant’s note</button>
+      {reviewOpen && <section className="bq-note" aria-label="Accountant’s note" aria-live="polite">
+        <h3>{row.id} · {prior ? "Prior" : "Latest"} sign-off {row.currentRevision}</h3>
+        <p>As received · {asReceived.currentRevision} · {money(asReceived.committedCents)} committed · {headline(asReceived)}</p>
+        <p>Preview · {money(row.committedCents)} committed · {headline(row)}</p>
+        {voids.length > 0 && <p>Removed in preview · {voids.join(", ")}</p>}
+        {row.drafts.map(draft => <p key={draft.id}>{draft.owner} · {draft.id} still reserves {money(draft.amountCents)} under {draft.revision}.</p>)}
+        {row.id === "RD-07" && <>
+          <p>I-105 · {money(row.postedCreditCents)} posted · {money(row.pendingCreditCents)} pending · {money(row.netIssuedCents)} net.</p>
+          {row.credits?.map(note => <p key={note.id}>{note.id} · {money(note.amountCents)} · {note.status === "posted" ? note.postingId : "awaiting posting"}</p>)}
+        </>}
+        <p><strong>Next step · </strong>{nextStep(row)}</p>
+      </section>}
     </section>
   </article>;
 }
@@ -178,14 +182,14 @@ export function BillingQueue({ initialOrder, planHref, split }: {
   const order = register.orders.find(o => o.id === initialOrder) ?? register.orders[0];
   const amounts = readSplit(split);
   return <main className="rp bq">
-    <WorksheetNav href={withSplit(planHref, amounts)} registerOpen />
+    <WorksheetNav href={split ? withSplit(planHref, amounts) : planHref} registerOpen />
     <header data-case-opening="psa">
       <p className="rp-kicker">Register · {order.id} · {money(order.contractCents)} contract · Simulation</p>
       <h1>{briefs[order.id].question}</h1>
       <p><strong>You’re the project accountant.</strong> {briefs[order.id].situation}</p>
     </header>
     <div className="bq-tabs" role="group" aria-label="Orders as received">
-      {queue.map(r => <a key={r.id} href={withSplit("?order=" + r.id, amounts)}
+      {queue.map(r => <a key={r.id} href={split ? withSplit("?order=" + r.id, amounts) : "?order=" + r.id}
         aria-current={order.id === r.id ? "page" : undefined}>
         <strong>{r.id}</strong> {r.id === "RD-07" ? "Credit note" : r.id === "WD-14" ? "Drafts" : "Sign-off"}
         <small>Original · {r.overcommittedCents ? headline(r) : "Sign-off changed"}</small>
@@ -195,7 +199,6 @@ export function BillingQueue({ initialOrder, planHref, split }: {
     <footer>
       <span>Original records · July 31, 2026. Changing orders resets the preview. No invoices change.</span>
       <a href={source + "docs/guides/exception-queue.md"}>Import guide ↗</a>
-      <a href={source + "src/app/case/queue/register.json"}>Example register ↗</a>
       <a href={source + "lib/billing/review-register.ts"}>Calculation ↗</a>
     </footer>
   </main>;

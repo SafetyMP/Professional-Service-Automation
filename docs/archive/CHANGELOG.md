@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Recreate the client correction before negotiating replacement drafts. Compare the sign-off, scope replies and Finance decision directly in Friday close.
+- Replace file-based demo handoffs with live Finance and accountant notes. Change the approval in Technical to recompute the billing limit without modifying the proposed split.
+
 ## [0.6.1] - 2026-12-13
 
 ### Fixed

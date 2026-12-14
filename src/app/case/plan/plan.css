@@ -98,7 +98,7 @@
 .rp .rp-primary:hover { background: var(--brand); }
 .rp .rp-toggle { background: transparent; color: var(--brand); border: none; font: 600 14px/1.4 "Helvetica Neue", Arial, sans-serif; padding: 10px 0; }
 .rp .rp-toggle:hover { text-decoration: underline; }
-.rp-capacity .rp-end { transform: translateX(-100%); text-align: right; border: none; border-right: 2px solid currentColor; padding-right: 6px; white-space: nowrap; }
+.rp-actions a { display: inline-flex; align-items: center; min-height: 44px; }
 .rp-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 10px; }
 .rp-memo { margin-top: 26px; border-top: 3px double var(--ink); padding: 24px clamp(12px,3vw,38px); background: white; }
 .rp-memo h2 { margin: 10px 0; }
@@ -146,4 +146,38 @@
 @media (max-width: 520px) {
   .rp-review table { font-size: 13px; table-layout: fixed; }
   .rp-review :is(th,td) { padding: 6px 2px; overflow-wrap: anywhere; }
+}
+
+.rp-call {
+  display: flex; gap: 20px; align-items: baseline; padding: 16px 3%;
+  color: white; background: #751728; font: 20px/1.4 Georgia, serif;
+}
+.rp-call strong { font: 700 13px var(--numbers); text-transform: uppercase; white-space: nowrap; }
+.rp-decision { margin-bottom: 30px; }
+.rp-decision :is(.rp-edit,.rp-ledger) { padding: clamp(20px,2.5vw,32px); }
+.rp-routes { display: grid; gap: 10px; margin-top: 18px; }
+.rp-routes button {
+  position: relative; background: white; color: var(--ink); font: inherit; text-align: left;
+  padding: 11px 38px 11px 14px; border: 1px solid #9b8a86; border-left: 4px solid var(--brand);
+}
+.rp-routes button::after { content: "→"; position: absolute; right: 12px; top: calc(50% - 14px); font-size: 20px; }
+.rp-routes span { display: block; color: var(--slate); font-size: 14px; margin-top: 2px; }
+.rp-routes button:hover { background: #fff1f1; }
+.rp-routes [aria-pressed=true] { color: white; background: var(--ink); }
+.rp-routes [aria-pressed=true] span { color: #fff; }
+.rp-routes [aria-pressed=true]:hover { background: #51202b; }
+.rp-reply dl { margin-top: 14px; }
+.rp-reply [aria-live] h2 { color: var(--brand); font-size: clamp(23px,2.15vw,28px); }
+.rp-reply blockquote { margin: 6px 0 15px; font: 21px/1.4 Georgia, serif; }
+.rp-reply .rp-next { display: block; margin-top: 14px; padding: 12px; color: white; background: var(--ink); text-align: center; }
+.rp #rp-requests { margin-top: 6px; scroll-margin-top: 68px; }
+.rp #rp-choice { scroll-margin-top: 32px; }
+.rp-technical summary { cursor: pointer; font-weight: bold; }
+.rp-technical[open] summary { margin-bottom: 12px; }
+@media (max-width: 790px) {
+  .rp-call { display: grid; gap: 4px; padding: 14px 18px; font-size: 18px; }
+  .rp-routes { gap: 7px; margin-top: 12px; }
+  .rp-routes button { padding: 8px 28px 8px 10px; }
+  .rp-routes button::after { content: "↓"; right: 8px; }
+  .rp-decision h2 { font-size: 21px; }
 }

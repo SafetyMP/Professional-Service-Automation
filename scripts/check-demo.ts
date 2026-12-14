@@ -16,14 +16,20 @@ async function checkDemo() {
       const button = (name: string) => page.getByRole("button", { name });
       const status = page.getByRole("status");
       await page.goto(site);
-      await expect(status).toContainText("$2,000 available");
+      await expect(status).toContainText("$2,000 left after billing both teams");
       await page.getByText("What would each lead see alone?").click();
       await expect(page.locator(".rp-timing")).toContainText("$6,000 left");
-      await button("Read the client correction").click();
+      const client = page.getByRole("region", { name: "Client perspective" });
+      await expect(button("−1 bp")).toBeHidden();
+      await button("Send both drafts").click();
+      await expect(client).toContainText("Client disputes $7,000");
       await expect(page.locator(".rp-timing")).toContainText("$3,000 over");
       await page.getByText("What would each lead see alone?").click();
       await expect(status).toContainText("$7,000 over");
-      await button("Split $3,000").click();
+      await button("Hold both drafts").click();
+      await expect(client).toContainText("$3,000 waits another cycle");
+      await button("Review together").click();
+      await expect(client).toContainText("$3,000 under review");
       await button("Ask Jo and Sam").click();
       const memo = page.getByRole("region", { name: "Finance memo" });
       await expect(memo).toContainText("Sam Reed requested more");
@@ -42,12 +48,27 @@ async function checkDemo() {
       await button("Use signed order").click();
       await button("Preview Finance handoff").click();
       await expect(memo).toContainText("Finance handoff · PO-481");
+      await expect(memo).toContainText("Layout drawings $1,900 + Receiving plan $1,100");
+      await button("Combined total only").click();
+      await expect(memo).toContainText("The $100 error gets through");
+      await button("Total, work and order").click();
+      await expect(memo).toContainText("already catch the $100 error");
+      await page.getByRole("link", { name: "Technical", exact: true }).click();
       await button("−1 bp").click();
       await expect(page.getByTestId("technical-evidence")).toContainText("$6.00 over");
       await link(/Restore approval/).click();
       await expect(page.getByTestId("technical-evidence")).toContainText("Exact fit");
       await expect(memo).toContainText("commitments to $21,000");
       await expect(page.locator("a[download]")).toHaveCount(0);
+      await button("Send both drafts").click();
+      await expect(memo).not.toContainText("Finance handoff");
+      await expect(page.getByRole("region", { name: "Order reference" })).toHaveCount(0);
+      await button("Replay the morning").click();
+      await expect(status).toContainText("$2,000 left after billing both teams");
+      await expect(memo).toHaveCount(0);
+      await button("Review together").click();
+      await button("Ask Jo and Sam").click();
+      await button("Match confirmed work").click();
       await link("Inspect the register").click();
       await expect(link(/WD-14/)).toHaveAttribute("aria-current", "page");
       await expect(status).toContainText("$7,000 over acceptance");
@@ -70,18 +91,18 @@ async function checkDemo() {
       await expect(status).toContainText("Fully committed");
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await link("Back to plan").click();
-      await expect(status).toContainText("$2,000 available");
+      await expect(status).toContainText("$2,000 left after billing both teams");
 
       await page.goto(site + "?progress=50&treatment=issue&trial=voided#technical/selected");
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Trace the billing decision");
       await link("Back to Friday close").click();
-      await expect(status).toContainText("$2,000 available");
+      await expect(status).toContainText("$2,000 left after billing both teams");
       assert.deepEqual(problems, []);
       await page.close();
       console.log("Friday close and technical return passed at " + width + "px");
     }
   } finally {
-    await browser.close();
+      await browser.close();
   }
 }
 

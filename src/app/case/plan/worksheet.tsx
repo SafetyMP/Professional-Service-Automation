@@ -4,7 +4,7 @@ import "./plan.css";
 export function WorksheetNav({ href, registerOpen }: { href: string; registerOpen?: boolean }) {
   return <nav aria-label="Project accounting">
     <span><i aria-hidden="true" />Friday close</span>
-    {!registerOpen && <a className="rp-tech-link" href="#technical-title">Technical</a>}
+    {!registerOpen && <a className="rp-tech-link" href="#technical-title" onClick={() => document.getElementById("technical-title")?.setAttribute("open", "")}>Technical</a>}
     <a href={href}>{registerOpen
       ? <><span aria-hidden="true">← </span>Back to plan</>
       : <>Inspect the register <span aria-hidden="true">→</span></>}</a>

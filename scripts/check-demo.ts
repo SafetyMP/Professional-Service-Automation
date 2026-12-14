@@ -23,9 +23,17 @@ async function checkDemo() {
       await button("Ask Jo and Sam").click();
       const memo = page.getByRole("region", { name: "Finance memo" });
       await expect(memo).toContainText("Sam Reed requested more");
+      await expect(status).toContainText("Scope mismatch");
+      await expect(memo).toContainText("$100 above confirmed work");
       await button("Match confirmed work").click();
       await button("Preview replacement").click();
       await expect(memo).toContainText("commitments to $21,000");
+      await button("Copy draft").click();
+      await expect(memo).toContainText("Reference mismatch");
+      await expect(button("Preview Finance handoff")).toHaveCount(0);
+      await button("Use signed order").click();
+      await button("Preview Finance handoff").click();
+      await expect(memo).toContainText("Finance handoff · PO-481");
       await button("−1 bp").click();
       await expect(page.getByTestId("technical-evidence")).toContainText("$6.00 over");
       await link(/Restore approval/).click();
@@ -44,7 +52,7 @@ async function checkDemo() {
       await link(/LS-22/).click();
       await expect(status).toContainText("newer sign-off");
       await link("Back to plan").click();
-      await expect(status).toContainText("Exact fit");
+      await expect(status).toContainText("Total fits");
 
       await page.goto(site + "?order=RD-07");
       await expect(link(/RD-07/)).toHaveAttribute("aria-current", "page");

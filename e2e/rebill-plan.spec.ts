@@ -20,7 +20,7 @@ for (const width of [390, 1280]) {
     await page.getByRole("button", { name: "Defer all" }).press("Enter");
     await expect(status).toContainText("$3,000 unused");
     await page.getByRole("button", { name: "Split $3,000" }).click();
-    await expect(status).toContainText("Exact fit");
+    await expect(status).toContainText("Total fits");
     await page.getByRole("slider", { name: "Jo Park proposal" }).press("ArrowRight");
     await expect(status).toContainText("$100 over");
     await expect(button("Preview replacement")).toHaveCount(0);
@@ -33,6 +33,12 @@ for (const width of [390, 1280]) {
     await expect(memo).toContainText("still $7,000 over");
     await button("Preview replacement").click();
     await expect(memo).toContainText("commitments to $21,000");
+    await button("Copy draft").click();
+    await expect(memo).toContainText("Reference mismatch");
+    await expect(button("Preview Finance handoff")).toHaveCount(0);
+    await button("Use signed order").click();
+    await button("Preview Finance handoff").click();
+    await expect(memo).toContainText("Finance handoff · PO-481");
     await button("−1 bp").click();
     await expect(page.getByTestId("technical-evidence")).toContainText("$6.00 over");
     await page.getByRole("link", { name: /Restore approval/ }).click();
@@ -45,7 +51,7 @@ for (const width of [390, 1280]) {
     await page.getByRole("button", { name: "Posted $600" }).click();
     await expect(status).toContainText("$1,000 over acceptance");
     await page.getByRole("link", { name: "Back to plan" }).click();
-    await expect(status).toContainText("Exact fit");
+    await expect(status).toContainText("Total fits");
     await expect(page.getByRole("slider", { name: "Jo Park proposal" })).toHaveValue("190000");
     await page.goto("/case/queue?order=RD-07");
     await expect(status).toContainText("$1,600 over acceptance");

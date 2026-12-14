@@ -104,7 +104,12 @@
 .rp-memo h2 { margin: 10px 0; }
 .rp-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
 .rp-lines > div { border-block: 1px solid var(--rule); padding: 12px 0; display: grid; gap: 3px; }
-.rp-lines b { color: var(--brand); }
+.rp .rp-flag { color: var(--brand); font-weight: 700; }
+.rp .rp-scope, .rp .rp-line .rp-flag { font-size: 15px; }
+.rp-reference { border-top: 3px double var(--ink); margin-top: 20px; padding-top: 20px; }
+.rp-reference h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+.rp-reference .rp-options { margin-bottom: 16px; }
+.rp-reference .rp-primary { margin-top: 14px; }
 .rp-memo .rp-options { flex-wrap: wrap; }
 .rp-memo .rp-primary { margin: 0; }
 .rp-memo .rp-options:empty { display: none; }

@@ -12,7 +12,7 @@ At 08:00 the client’s 50% approval covers $30,000 on a $60,000 contract. With 
 
 Choose **Split $3,000** and open the **Finance memo** below the worksheet. Ask Jo and Sam about scope. In this simulation, the leads can substantiate $1,900 for the layout drawings and $1,100 for the receiving plan. The proportional split assigns Sam $100 too much despite fitting the overall limit.
 
-Move the sliders in $100 steps or choose **Match confirmed work**. Compare holding the original drafts with previewing replacements. Holding leaves the original $10,000 reserved. A replacement would bring commitments to $21,000. Finance must still verify the purchase order. Original drafts stay intact throughout the simulation.
+Move the sliders in $100 steps or choose **Match confirmed work**. Compare holding the original drafts with previewing replacements. Holding leaves the original $10,000 reserved. A replacement would bring commitments to $21,000. In the replacement preview, try copying the old draft reference PO-418. Finance flags the mismatch and holds the handoff. Choose the signed order PO-481 to inspect what Finance would receive. Original drafts stay intact throughout the simulation.
 
 Use **Technical** to change the acceptance in basis points. With the proposed $3,000 split, lowering acceptance from 3,500 to 3,499 basis points leaves a $6 excess. **Restore approval and return to the plan** preserves the Finance decision. **Reset to A2** restarts the exercise.
 

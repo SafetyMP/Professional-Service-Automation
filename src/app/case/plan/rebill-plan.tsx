@@ -35,6 +35,44 @@ const confirmed = [
 ];
 
 type Plan = ReturnType<typeof preview>;
+function scopeDelta(amount: number, index: number) {
+  const difference = amount - confirmed[index].cents;
+  if (difference > 0) return usd(difference) + " above confirmed work";
+  if (difference < 0) return usd(-difference) + " of confirmed work deferred";
+  return "Matches confirmed work";
+}
+
+// Use the same signed order and copied reference as the single-draft exercise.
+const buyerReference = "PO-481";
+const copiedReference = "PO-418";
+
+function ReferenceCheck({ plan }: { plan: Plan }) {
+  const [reference, setReference] = useState<string | null>(null);
+  const [reviewed, setReviewed] = useState(false);
+  const matches = reference === buyerReference;
+  function check(value: string) {
+    setReference(value);
+    setReviewed(false);
+  }
+  return <section className="rp-reference" aria-label="Order reference">
+    <h3>Which reference goes on the replacement?</h3>
+    <p>Client payables matches work to the signed purchase order <strong>{buyerReference}</strong>.
+      The old draft carries <strong>{copiedReference}</strong>. Pick the source Finance should use.</p>
+    <div className="rp-options">
+      <button aria-pressed={reference === copiedReference} onClick={() => check(copiedReference)}>Copy draft · {copiedReference}</button>
+      <button aria-pressed={matches} onClick={() => check(buyerReference)}>Use signed order · {buyerReference}</button>
+    </div>
+    <div aria-live="polite">
+      {reference && !matches && <p className="rp-flag">Reference mismatch. Hold the handoff. The delivery manager must reconcile {reference} with {buyerReference} before Finance redrafts.</p>}
+      {matches && !reviewed && <p>The reference matches the signed order. Review what Finance would receive.</p>}
+      {reviewed && matches && <p><strong>Finance handoff · {reference}</strong> · WD-14 / A3.
+        Replace the original drafts with {plan.lines.map(line => line.owner + " " + usd(line.proposedCents)).join(" and ")}.
+        Defer {usd(plan.deferredCents)}. Finance must authorize any issue. No invoices or messages were sent.</p>}
+    </div>
+    {matches && !reviewed && <button className="rp-primary" onClick={() => setReviewed(true)}>Preview Finance handoff</button>}
+  </section>;
+}
+
 function FinanceMemo({ plan, scopeChecked, onCheck, onMatch }: {
   plan: Plan; scopeChecked: boolean; onCheck: () => void; onMatch: () => void;
 }) {
@@ -56,7 +94,10 @@ function FinanceMemo({ plan, scopeChecked, onCheck, onMatch }: {
         <strong>{line.owner} · {line.id}</strong>
         <span>{usd(line.amountCents)} reserved under {line.revision}</span>
         <span>{usd(line.proposedCents)} proposed · {usd(line.deferredCents)} deferred</span>
-        {scopeChecked && <b>{confirmed[i].work} · {usd(confirmed[i].cents)} confirmed</b>}
+        {scopeChecked && <>
+          <strong>{confirmed[i].work} · {usd(confirmed[i].cents)} confirmed</strong>
+          <span className={line.proposedCents > confirmed[i].cents ? "rp-flag" : ""}>{scopeDelta(line.proposedCents, i)}</span>
+        </>}
       </div>)}
     </div>
     <div aria-live="polite">
@@ -64,7 +105,7 @@ function FinanceMemo({ plan, scopeChecked, onCheck, onMatch }: {
         : !scopeChecked ? <p>The client accepted 35% overall. Ask the leads how much of that covers each deliverable.</p>
           : mismatch ? <p>{mismatch.owner} requested more than the client accepted for that work. Finance needs a revised split.</p>
             : action === "held" ? <p>Holding leaves both reservations in place. The original register is still {usd(row.overcommittedCents)} over A3.</p>
-              : action === "replaced" ? <p>Replacing both drafts would bring commitments to {usd(plan.totalCents)}, leaving {usd(plan.unusedCents)} available. Finance must verify the purchase order before issue. Nothing was sent.</p>
+              : action === "replaced" ? <p>Replacing both drafts would bring commitments to {usd(plan.totalCents)}, leaving {usd(plan.unusedCents)} available. {plan.proposedCents ? "Check the order reference before handoff." : "No replacement bill is needed."} Nothing was sent.</p>
                 : <p>The leads’ simulated replies cover this split. Finance can compare holding the originals with replacing them.</p>}
     </div>
     <div className="rp-options">
@@ -75,6 +116,7 @@ function FinanceMemo({ plan, scopeChecked, onCheck, onMatch }: {
         <button aria-pressed={action === "replaced"} onClick={() => setAction("replaced")}>Preview replacement</button>
       </>}
     </div>
+    {action === "replaced" && plan.proposedCents > 0 && <ReferenceCheck plan={plan} />}
   </section>;
 }
 
@@ -88,7 +130,9 @@ export function RebillPlan({ queueHref, split }: { queueHref: string; split?: st
   const gap = revised ? plan.unusedCents - plan.overCents : prior.availableCents - prior.overcommittedCents;
   const capacity = approval.acceptedCents - approval.netIssuedCents;
   const over = gap < 0;
-  const outcome = over ? usd(-gap) + " over" : gap ? usd(gap) + " " + (testing ? "available" : "unused") : "Exact fit";
+  const mismatch = scopeChecked && plan.lines.find((line, i) => line.proposedCents > confirmed[i].cents);
+  const outcome = over ? usd(-gap) + " over" : mismatch ? "Scope mismatch"
+    : gap ? usd(gap) + " " + (testing ? "available" : "unused") : "Total fits";
   const width = (cents: number) => (cents * 100 / Math.max(row.reservedCents, capacity)) + "%";
   function change(next: number[], reservations = false) {
     setTesting(reservations);
@@ -118,7 +162,7 @@ export function RebillPlan({ queueHref, split }: { queueHref: string; split?: st
             aria-pressed={option.amounts.every((amount, i) => amount === amounts[i])}
             onClick={() => change(option.amounts)}>{option.label}</button>)}
         </div>}
-        <a className="rp-live" href="#rp-tally" data-over={over}>{outcome} · See Finance check ↓</a>
+        <a className="rp-live" href="#rp-tally" data-over={over || Boolean(mismatch)}>{outcome} · See Finance check ↓</a>
         {plan.lines.map((line, i) => <div className="rp-line" key={line.id}>
           <span><b>{line.owner} <small>· Project lead</small></b><strong>{usd(line.proposedCents)}</strong></span>
           {revised && <input type="range" min="0" max={line.amountCents} step="10000" value={line.proposedCents}
@@ -130,18 +174,23 @@ export function RebillPlan({ queueHref, split }: { queueHref: string; split?: st
                 amounts.every((x, index) => index === i || !x || x === original[index]))}>
               {line.proposedCents ? "Remove" : "Restore"} {line.id}
             </button> : <small>Based on {line.revision}</small>}</span>
+          {scopeChecked && <span className={line.proposedCents > confirmed[i].cents ? "rp-flag" : "rp-scope"}>
+            {scopeDelta(line.proposedCents, i)}
+          </span>}
         </div>)}
         {revised ? <p className="rp-note">Holding a draft keeps its reservation. Remove one in preview to see what’s still committed, or move the sliders to negotiate a replacement.</p> :
           <button className="rp-primary" onClick={() => setRevised(true)}>Read the client correction →</button>}
       </section>
-      <section className="rp-ledger" aria-labelledby="rp-tally" data-over={over}>
+      <section className="rp-ledger" aria-labelledby="rp-tally" data-over={over || Boolean(mismatch)}>
         <div className="rp-kicker" id="rp-tally">Finance check · {approval.currentRevision} · {revised ? "10:00" : "08:00"} UTC</div>
         <div role="status" aria-atomic="true">
           <h2>{outcome}</h2>
           <p>{!revised ? "Both drafts fit under the 50% approval. Check the new message before issuing either one."
             : over ? "Hold both drafts. Jo and Sam must defer " + usd(-gap) + " more between them."
+            : mismatch ? "The total fits, but " + mismatch.owner + " exceeds the confirmed scope. Revise that amount before handoff."
             : gap ? "Finance could still propose " + usd(gap) + " of accepted work in this cycle."
-              : "The proposal keeps " + usd(plan.proposedCents) + " in this cycle and defers " + usd(plan.deferredCents) + ". Confirm the work before redrafting."}</p>
+            : scopeChecked ? "Both leads confirm the work. Finance can compare the replacement with the signed purchase order."
+              : "The total fits the client limit. Check each lead’s scope in the Finance memo before redrafting."}</p>
         </div>
         <figure>
           <figcaption>{testing ? "Open drafts in preview" : "Proposed drafts"} <strong>{usd(plan.proposedCents)}</strong></figcaption>

@@ -1,6 +1,6 @@
 # Factory overlay
 
-Community contributors and coding agents: start at [AGENTS.md](../AGENTS.md). The following site-contract and corporate-handoff text is the factory overlay (moved verbatim from the former AGENTS.md lead).
+Community contributors and coding agents: start at [AGENTS.md](../../AGENTS.md). The following site-contract and corporate-handoff text is the factory overlay (moved verbatim from the former AGENTS.md lead).
 
 # Site contract
 
@@ -20,4 +20,4 @@ excellence reviews immutable root-produced evidence. Work in isolated roots, nev
 corporate approval state, and never self-approve. A site role cannot return work to
 corporate design; that boundary requires an explicit user rework authorization.
 
-Site id: `psa`. Prior Cursor Harness v4 is under `_archives/harness-v4/`.
+Site id: `psa`. Prior Cursor Harness v4 is under `docs/archive/harness-v4/`.

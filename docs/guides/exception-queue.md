@@ -1,6 +1,6 @@
 # Review corrected sign-offs across a register
 
-[Try the public queue](https://safetymp.github.io/Professional-Service-Automation/) · [Example input](../src/app/case/queue/register.json) · [Review code](../lib/billing/review-register.ts) · [Tests](../tests/review-register.test.ts)
+[Try the public queue](https://safetymp.github.io/Professional-Service-Automation/?order=WD-14) · [Example input](../../src/app/case/queue/register.json) · [Review code](../../lib/billing/review-register.ts) · [Tests](../../tests/review-register.test.ts)
 
 The project accountant needs to know which invoices and open drafts depend on a changed client sign-off. The queue shows the original records in order of exposure. The public browser exercise uses only synthetic records. Switching orders resets a simulation. **Download review** keeps both the received order and your preview, including the IDs of any drafts you removed.
 
@@ -66,19 +66,19 @@ For example, the split file adds the following array under `credits` in RD-07.
 
 `issuedCents` preserves gross issued value. `netIssuedCents` subtracts `postedCreditCents` only. `pendingCreditCents` remains visible for follow-up and never frees capacity. `invoiceBalances` breaks the amounts down by invoice. The queue adds every open reservation to net issued cents before comparing the total with the selected sign-off. The reason describes exposure to this sign-off. Even a within-limit order may have pending work.
 
-Each order keeps its revision history and reports signed, issued, reserved and committed cents, available capacity and excess. Larger excesses sort first, followed by the count of superseded references, then order ID. The `reason` field distinguishes `issued-excess`, `commitment-excess`, `revision-review` and `within-limit`. An overcommitted order flags all remaining drafts for review. It makes no assumption about which manager should give up capacity. Where amounts fit, only superseded draft references require follow-up. The same [review function](../lib/billing/review-register.ts) runs in the browser and command line.
+Each order keeps its revision history and reports signed, issued, reserved and committed cents, available capacity and excess. Larger excesses sort first, followed by the count of superseded references, then order ID. The `reason` field distinguishes `issued-excess`, `commitment-excess`, `revision-review` and `within-limit`. An overcommitted order flags all remaining drafts for review. It makes no assumption about which manager should give up capacity. Where amounts fit, only superseded draft references require follow-up. The same [review function](../../lib/billing/review-register.ts) runs in the browser and command line.
 
 ## Compare with existing methods
 
-The [single-draft model](../src/app/case/selection.ts) already computes the right available amount for the documents it receives. Removing its $6,000 draft after the correction leaves $3,000 available. Adding a second $4,000 draft changes the result to a $1,000 excess. The [existing billing calculation](../lib/billing/contract-billing.ts) agrees when it receives the full commitment.
+The [single-draft model](../../src/app/case/selection.ts) already computes the right available amount for the documents it receives. Removing its $6,000 draft after the correction leaves $3,000 available. Adding a second $4,000 draft changes the result to a $1,000 excess. The [existing billing calculation](../../lib/billing/contract-billing.ts) agrees when it receives the full commitment.
 
-Run `npm test -- tests/review-register.test.ts` to compare three acceptance levels and four combinations of reservations. All 12 monetary results agree with the existing calculation and an independent worksheet-style calculation summing each draft once. The six cases without D-043 also check the existing case model. The additional value is tracing multiple draft owners and distinguishing obsolete references from a dollar shortfall. [Lean](../formal/README.md#corrected-acceptance) covers the remaining-balance relation.
+Run `npm test -- tests/review-register.test.ts` to compare three acceptance levels and four combinations of reservations. All 12 monetary results agree with the existing calculation and an independent worksheet-style calculation summing each draft once. The six cases without D-043 also check the existing case model. The additional value is tracing multiple draft owners and distinguishing obsolete references from a dollar shortfall. [Lean](../../formal/README.md#corrected-acceptance) covers the remaining-balance relation.
 
 [Odoo](https://www.odoo.com/documentation/master/applications/services/project/project_management/project_milestones.html) ties delivered quantities to reached milestones. [Dynamics 365 Project Operations](https://learn.microsoft.com/en-us/dynamics365/project-operations/pro/proforma-invoicing/manage-nte-status-validations-sales) documents a limit reevaluation for eligible unbilled actuals that excludes those already on draft invoices. These are different workflows. Neither product was executed here. For an adoption test, give the same unseen corrections and complete registers to an accountant using a workbook with protected formulas and one using this queue. Compare missed excesses, needless holds, wrong owners, reconciliation time and setup effort. No human time savings have been established.
 
 ## Rebuild the public exercise
 
-The local app exposes the queue at `/case/queue` and the original exercise at `/case`. The standalone site is built from the same queue component. Fetch the preserved standalone case once if the object is absent in a shallow checkout.
+The local app exposes the [rebilling planner](rebilling.md) at `/case/plan`, the queue at `/case/queue` and the original exercise at `/case`. The standalone site opens the planner and uses the same queue for order links. Fetch the preserved standalone case once if the object is absent in a shallow checkout.
 
 ```sh
 git fetch --depth=1 origin af2b34b387f0bc602408ce8b250b8fe006234d26
@@ -86,4 +86,4 @@ npm ci
 npm run build:demo
 ```
 
-Open `out/index.html` or serve the generated folder locally. The [build script](../scripts/build-demo.ts) includes only the queue bundle, static case, notices and licenses. The generated `friday.html` is the earlier standalone file. The entry point forwards old case parameters and fragments, including `?progress=50&treatment=issue&trial=voided#technical/selected`. The Pages branch publishes the contents of `out/` separately from the application branch.
+Open `out/index.html` or serve the generated folder locally. The [build script](../../scripts/build-demo.ts) includes only the planner and queue bundle, static case, notices and licenses. The generated `friday.html` is the earlier standalone file. The entry point forwards old case parameters and fragments, including `?progress=50&treatment=issue&trial=voided#technical/selected`. The Pages branch publishes the contents of `out/` separately from the application branch.

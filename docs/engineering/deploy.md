@@ -147,7 +147,7 @@ Use a process manager and a reverse proxy for TLS termination. Run the migration
 - [ ] Use TLS (`AUTH_URL` must match the public HTTPS URL)
 - [ ] Back up Postgres regularly
 - [ ] Restrict database access to the app network
-- [ ] Review [`SECURITY.md`](../SECURITY.md) before exposing to the internet
+- [ ] Review [`SECURITY.md`](../../.github/SECURITY.md) before exposing to the internet
 
 ## Troubleshooting
 
@@ -158,4 +158,4 @@ Use a process manager and a reverse proxy for TLS termination. Run the migration
 | RLS errors | Confirm `DATABASE_URL` uses `psa_app`, not superuser |
 | Prisma client stale | Run `npx prisma generate` after schema changes |
 
-See also [`docs/development.md`](development.md) for local development workflows.
+See also [`docs/engineering/development.md`](development.md) for local development workflows.

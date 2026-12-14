@@ -28,7 +28,7 @@ tests/            Vitest unit tests
 
 ## Local setup
 
-Use Node.js 22, npm 10.9.2 and Docker Compose. The [database container](../docker-compose.yml) exposes PostgreSQL 16 on `127.0.0.1:5440`. Use a fresh volume so initialization creates the restricted `psa_app` role.
+Use Node.js 22, npm 10.9.2 and Docker Compose. The [database container](../../docker-compose.yml) exposes PostgreSQL 16 on `127.0.0.1:5440`. Use a fresh volume so initialization creates the restricted `psa_app` role.
 
 ```bash
 git clone https://github.com/SafetyMP/Professional-Service-Automation.git
@@ -48,7 +48,7 @@ node --env-file=.env --import tsx scripts/seed-demo.ts --if-empty
 npm run dev -- -p 3005
 ```
 
-Open [localhost:3005](http://localhost:3005) and use organization `demo-firm` with `admin@demo.com` or `manager@demo.com` and password `password123`. Use these public credentials only on a local machine. The [local case](http://localhost:3005/case) and [technical guide](http://localhost:3005/case/technical?progress=50&treatment=issue&trial=voided#selected) also work without signing in.
+Open [localhost:3005](http://localhost:3005) and use organization `demo-firm` with `admin@demo.com` or `manager@demo.com` and password `password123`. Use these public credentials only on a local machine. The [rebilling planner](http://localhost:3005/case/plan), [local case](http://localhost:3005/case) and [technical guide](http://localhost:3005/case/technical?progress=50&treatment=issue&trial=voided#selected) also work without signing in.
 
 **Use a disposable database.** The command above skips populated databases. Omitting `--if-empty` runs a full reset and invalidates existing sessions.
 
@@ -70,7 +70,7 @@ Open [localhost:3005](http://localhost:3005) and use organization `demo-firm` wi
 | `RETAINER` | Contract/retainer amount (defaults to full contract) |
 | `MILESTONE` | `READY` milestones on the project; one invoice line per milestone (see billing-rules) |
 
-See [`specs/domain/billing-rules.md`](../specs/domain/billing-rules.md) for calculation details.
+See [`specs/domain/billing-rules.md`](../../specs/domain/billing-rules.md) for calculation details.
 
 ## Testing
 
@@ -85,7 +85,7 @@ npm run check:boundaries  # import boundaries
 
 Tests live in `tests/` (Vitest) and `e2e/` (Playwright). CI runs E2E smoke tests after every verify + build.
 
-To reproduce the [Friday case](../README.md#try-the-friday-billing-review), run `npx tsx scripts/record-billing-case.ts --check`. For the local database, `npm run tenancy` exercises visibility under the application role. Run `npm run screenshots` against the seeded workspace to refresh captures.
+To reproduce the [single-draft case](https://safetymp.github.io/Professional-Service-Automation/friday.html), run `npx tsx scripts/record-billing-case.ts --check`. For the local database, `npm run tenancy` exercises visibility under the application role. Run `npm run screenshots` against the seeded workspace to refresh captures.
 
 ## Database
 
@@ -129,11 +129,11 @@ Ensure `DATABASE_URL` uses the `psa_app` role and `withOrgContext` is wrapping q
 
 ## CI parity
 
-GitHub Actions runs the same gate as local `./scripts/verify.sh` plus `npm run build`. Environment variables are set at the job level — see [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+GitHub Actions runs the same gate as local `./scripts/verify.sh` plus `npm run build`. Environment variables are set at the job level — see [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
 
 ## Related docs
 
-- [`docs/deploy.md`](deploy.md) — production deployment and Docker stack
-- [CONTRIBUTING.md](../CONTRIBUTING.md) — PR process and review priorities
-- [AGENTS.md](../AGENTS.md) — agent/developer contract
-- [specs/product/mvp-scope.md](../specs/product/mvp-scope.md) — Phase 1 vs Phase 2 scope
+- [`docs/engineering/deploy.md`](deploy.md) — production deployment and Docker stack
+- [CONTRIBUTING.md](../../.github/CONTRIBUTING.md) — PR process and review priorities
+- [AGENTS.md](../../AGENTS.md) — agent/developer contract
+- [specs/product/mvp-scope.md](../../specs/product/mvp-scope.md) — Phase 1 vs Phase 2 scope

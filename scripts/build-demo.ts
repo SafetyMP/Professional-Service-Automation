@@ -13,7 +13,7 @@ for (const file of ["Inter-OFL.txt", "LICENSE", "react-LICENSE", "react-dom-LICE
 copyFileSync("node_modules/zod/LICENSE", "out/licenses/zod-LICENSE");
 writeFileSync("out/.nojekyll", "");
 writeFileSync("out/READ-ME.txt", "Synthetic project accounting cases. Open index.html in a browser.\n" +
-  "Queue source and build instructions: https://github.com/SafetyMP/Professional-Service-Automation/blob/main/docs/exception-queue.md\n" +
+  "Register and build instructions: https://github.com/SafetyMP/Professional-Service-Automation/blob/main/docs/guides/exception-queue.md\n" +
   "friday.html preserves this earlier standalone exercise:\n" + oldFile("READ-ME.txt").toString());
 buildSync({
   entryPoints: ["scripts/demo-entry.tsx"], outfile: "out/queue.js",
@@ -25,8 +25,8 @@ writeFileSync("out/index.html", `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Billing exception queue | Project accounting</title>
-<meta name="description" content="Compare corrected client sign-offs with issued invoices and open drafts in this synthetic Friday review.">
+<title>Friday close | Project accounting</title>
+<meta name="description" content="Allocate competing billing requests after a consulting client revises its sign-off.">
 <link rel="stylesheet" href="./queue.css">
 <style>body{margin:0}</style>
 <script src="./queue.js" defer></script>

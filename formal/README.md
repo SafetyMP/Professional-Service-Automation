@@ -1,6 +1,6 @@
 # Billing verification
 
-[Documentation](../docs/README.md) · [Friday billing review](../README.md#try-the-friday-billing-review)
+[Documentation](../docs/README.md) · [Rebilling guide](../docs/guides/rebilling.md)
 
 ## Ledger and reservations
 
@@ -23,3 +23,7 @@ With Elan installed, run `npm run verify:lean` from the repository root. CI uses
 The [void residual theorem](ProgressBilling.lean) proves that after removing a selected draft, an excess remains exactly when issued amounts and all other reservations exceed accepted cents. It also relates the positive and negative differences to that remaining balance. The proof assumes nonnegative integer cents and unchanged issued invoices. The [review tests](../tests/review-register.test.ts) check actual TypeScript results, including half-cent rounding and the $1,000 residual. The proof does not validate a file, authenticate a sign-off or show that a database mutation occurred.
 
 The `credit_residual` theorem in [ProgressBilling.lean](ProgressBilling.lean) assumes nonnegative integer cents and total posted plus pending credits bounded by gross issued value. It proves that net issued plus posted equals gross and that an excess remains exactly when gross plus drafts exceeds accepted plus posted. Pending amounts do not reduce that excess. The [register tests](../tests/review-register.test.ts) separately check per-invoice caps, duplicate references and partial postings. The model assumes the supplied posting statuses are correct.
+
+## Replacement drafts
+
+In [ContractReservation.lean](ContractReservation.lean), `deferral_covers_excess` proves that, with net issued unchanged and proposals no greater than existing reservations, the proposed total fits exactly when deferrals cover the original excess. The theorem `issued_excess_remains` shows why a nonnegative proposal cannot cure an issued excess. Run `npm run verify:lean` to check these statements. The [runtime tests](../tests/rebill-plan.test.ts) compare the plan against replacement registers one cent below, at and above the limit. The proofs cover integer relations. They do not establish the completeness of a register or authorize a replacement.

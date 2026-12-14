@@ -83,7 +83,7 @@ export default async function LoginPage() {
                 </p>
               )}
             </form>
-            <p className="mt-4 text-center text-sm"><Link className="text-teal-800 underline" href="/case">Explore the Friday billing review</Link></p>
+            <p className="mt-4 text-center text-sm"><Link className="text-teal-800 underline" href="/case/plan">Try Friday close</Link></p>
           </CardContent>
         </Card>
       </div>

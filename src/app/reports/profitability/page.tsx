@@ -37,7 +37,7 @@ export default async function ProfitabilityPage() {
   const report = await getProjectProfitabilityReport(session.user.organizationId);
 
   return (
-    <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
+    <AppShell orgName={org?.name ?? session.user.organizationSlug} userName={session.user.name} userRole={session.user.role}>
       <PageHeader
         title="Project Profitability"
         description="Revenue from approved billable work and invoices. T&M projects use hours × rate; fixed-fee and retainer projects use invoice totals and remaining contract balance."
@@ -154,7 +154,7 @@ export default async function ProfitabilityPage() {
                   <TableRow key={row.projectId}>
                     <TableCell className="font-medium">
                       <Link
-                        href={`/projects/${row.projectId}`}
+                        href={`/projects/${row.projectId}#margin`}
                         className="hover:text-[var(--color-primary)]"
                       >
                         {row.projectName}

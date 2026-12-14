@@ -68,7 +68,7 @@ export default async function InvoiceDetailPage({
   const downloads = journalDownloads([journalPayload], accounts);
 
   return (
-    <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
+    <AppShell orgName={org?.name ?? session.user.organizationSlug} userName={session.user.name} userRole={session.user.role}>
       <PageHeader
         title={invoice.invoiceNumber}
         description={`${invoice.project.name} — ${invoice.project.client.name}`}

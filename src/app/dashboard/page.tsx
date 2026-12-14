@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Workflows } from "./workflows";
 import { redirect } from "next/navigation";
 import {
   AlertTriangle,
@@ -34,10 +36,10 @@ export default async function DashboardPage() {
   const metrics = await getDashboardMetrics(session.user.organizationId);
 
   return (
-    <AppShell orgName={org?.name ?? "Organization"} userName={session.user.name} userRole={session.user.role}>
+    <AppShell orgName={org?.name ?? session.user.organizationSlug} userName={session.user.name} userRole={session.user.role}>
       <PageHeader
         title="Dashboard"
-        description="Firm-wide KPIs — utilization, WIP, and project burn at a glance."
+        description="Review approved work, current capacity and project budgets."
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -56,7 +58,7 @@ export default async function DashboardPage() {
         <StatCard
           label="Total Unbilled WIP"
           value={`$${formatCurrency(metrics.unbilledTotalWip)}`}
-          hint="Time + expenses ready to bill"
+          hint="Includes work held on open drafts"
           icon={DollarSign}
           accent="warning"
         />
@@ -81,6 +83,8 @@ export default async function DashboardPage() {
         />
       </div>
 
+      <Workflows role={session.user.role} organizationId={session.user.organizationId} />
+
       {metrics.projectBurn.length > 0 && (
         <Card className="mt-6">
           <CardHeader>
@@ -99,7 +103,10 @@ export default async function DashboardPage() {
               <TableBody>
                 {metrics.projectBurn.map((p) => (
                   <TableRow key={p.projectId}>
-                    <TableCell className="font-medium">{p.projectName}</TableCell>
+                    <TableCell className="font-medium">
+                      <Link className="inline-flex min-h-8 items-center text-teal-800 underline underline-offset-4"
+                        href={`/projects/${p.projectId}`}>{p.projectName}</Link>
+                    </TableCell>
                     <TableCell className="tabular-nums text-right">{p.loggedHours}h</TableCell>
                     <TableCell className="tabular-nums text-right">{p.budgetHours}h</TableCell>
                     <TableCell className="tabular-nums text-right">{p.burnPct}%</TableCell>

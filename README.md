@@ -27,6 +27,8 @@ Follow [local setup](docs/engineering/development.md#local-setup) to configure s
 
 Start Next.js with `npm run dev -- -p 3005` and open [the local sign-in page](http://localhost:3005/login). The home route sends signed-out visitors to the simulation. For a containerized environment see the [full stack](docs/engineering/deploy.md#docker-compose-full-stack), [database image](docker/postgres/README.md) and [production checklist](docs/engineering/deploy.md#production-checklist).
 
+On the [dashboard](src/app/dashboard/workflows.tsx), managers see pending time and expense counts. Consultants get links to submit their work. Use the [week selector](src/components/layout/week-navigation.tsx) to compare the same week across time and utilization. Open a project from the budget table to inspect its team, milestones and margin. Admins can [preview a draft](src/components/billing/invoice-generate-form.tsx) against issued invoices and open reservations. The writer rechecks the balance when saving. Client approval still requires manual confirmation. [Role and navigation tests](tests/e2e/workflows.spec.ts) cover these paths.
+
 ## Architecture
 
 1. [App Router pages and API routes](src/app/) handle navigation, forms, receipts, PDFs and provider callbacks. [NextAuth](lib/auth/config.ts) checks credentials and organization membership. [Server actions](src/app/actions.ts) apply role checks before calling domain services.

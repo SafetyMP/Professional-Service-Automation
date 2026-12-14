@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/prisma";
@@ -68,7 +69,7 @@ export default async function ProjectDetailPage({
       : null;
 
   return (
-    <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
+    <AppShell orgName={org?.name ?? session.user.organizationSlug} userName={session.user.name} userRole={session.user.role}>
       <PageHeader
         title={project.name}
         description={`${project.client.name} · ${formatBillingModel(project.billingModel)}`}
@@ -78,6 +79,15 @@ export default async function ProjectDetailPage({
           </Badge>
         }
       />
+
+      <nav aria-label="Project sections" className="mb-5 flex flex-wrap gap-x-5 text-sm font-semibold text-teal-800
+        [&_a]:inline-flex [&_a]:min-h-9 [&_a]:items-center [&_a]:underline [&_a]:underline-offset-4">
+        <a href="#workplan">Tasks and team</a>
+        {project.billingModel === "MILESTONE" && <a href="#deliverables">Delivery schedule</a>}
+        {profitability && <a href="#margin">Margin by person</a>}
+        {project.status === "ACTIVE" && hasMinRole(session.user.role, "ADMIN") &&
+          <Link href={`/invoices?project=${encodeURIComponent(project.id)}#draft`}>Review draft for this project</Link>}
+      </nav>
 
       {error && <Alert variant="destructive" className="mb-6">{error}</Alert>}
 
@@ -157,7 +167,7 @@ export default async function ProjectDetailPage({
                 accent="info"
               />
               <StatCard
-                label="Remaining"
+                label="Unbilled before draft holds"
                 value={
                   billingStatus.remaining != null
                     ? `$${formatCurrency(billingStatus.remaining)}`
@@ -170,7 +180,7 @@ export default async function ProjectDetailPage({
         )}
 
       {project.billingModel === "MILESTONE" && (
-        <Card className="mb-6">
+        <Card id="deliverables" className="mb-6 scroll-mt-20">
           <CardHeader>
             <CardTitle>Milestones</CardTitle>
           </CardHeader>
@@ -354,7 +364,7 @@ export default async function ProjectDetailPage({
       )}
 
       {profitability && (
-        <Card className="mb-6">
+        <Card id="margin" className="mb-6 scroll-mt-20">
           <CardHeader>
             <CardTitle>Profitability</CardTitle>
           </CardHeader>
@@ -474,7 +484,7 @@ export default async function ProjectDetailPage({
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div id="workplan" className="grid scroll-mt-20 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Tasks</CardTitle>

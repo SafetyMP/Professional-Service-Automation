@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { FileText } from "lucide-react";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/prisma";
-import { listInvoices, getProjectBillingStatus, journalDownloads } from "@/lib/billing/service";
+import { invoiceLedgerTotals } from "@/lib/billing/realization";
+import { listInvoices, journalDownloads } from "@/lib/billing/service";
 import { listProjects } from "@/lib/projects/service";
 import { listReadyMilestones } from "@/lib/milestones/service";
 import { getChartOfAccounts } from "@/lib/settings/accounting";
@@ -22,9 +23,9 @@ import { formatCurrency } from "@/lib/utils/format";
 export default async function InvoicesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; project?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, project: requestedProject } = await searchParams;
   const session = await auth();
   if (!session?.user) redirect("/login");
 
@@ -38,9 +39,15 @@ export default async function InvoicesPage({
   ]);
   const isAdmin = hasMinRole(session.user.role, "ADMIN");
   const activeProjects = projects.filter((project) => project.status === "ACTIVE");
+  const subtotals = new Map<string, { status: "DRAFT" | "SENT" | "PAID"; subtotal: number }[]>();
+  for (const invoice of invoices) {
+    const rows = subtotals.get(invoice.projectId) ?? [];
+    rows.push({ status: invoice.status, subtotal: Number(invoice.subtotal) });
+    subtotals.set(invoice.projectId, rows);
+  }
   const invoiceProjects = await Promise.all(
     activeProjects.map(async (project) => {
-      const billing = await getProjectBillingStatus(session.user.organizationId, project.id);
+      const ledger = invoiceLedgerTotals(subtotals.get(project.id) ?? []);
       const readyMilestones =
         project.billingModel === "MILESTONE"
           ? await listReadyMilestones(session.user.organizationId, project.id)
@@ -49,9 +56,8 @@ export default async function InvoicesPage({
         id: project.id,
         name: project.name,
         billingModel: project.billingModel,
-        contractAmount: billing?.contractAmount ?? null,
-        invoicedTotal: billing?.invoicedTotal ?? 0,
-        remaining: billing?.remaining ?? null,
+        contractAmount: project.contractAmount == null ? null : Number(project.contractAmount),
+        ledger,
         readyMilestones: readyMilestones.map((milestone) => ({
           id: milestone.id,
           name: milestone.name,
@@ -72,7 +78,7 @@ export default async function InvoicesPage({
   const { journalCsv, xeroCsv, quickBooksCsv } = downloads ?? {};
 
   return (
-    <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
+    <AppShell orgName={org?.name ?? session.user.organizationSlug} userName={session.user.name} userRole={session.user.role}>
       <PageHeader
         title="Invoices"
         description="Generate draft invoices from WIP or contract billing."
@@ -116,12 +122,13 @@ export default async function InvoicesPage({
       {error && <Alert variant="destructive" className="mb-6">{error}</Alert>}
 
       {isAdmin && (
-        <Card className="mb-6">
+        <Card id="draft" className="mb-6 scroll-mt-20">
           <CardHeader>
             <CardTitle>Generate Draft Invoice</CardTitle>
           </CardHeader>
           <CardContent>
-            <InvoiceGenerateForm projects={invoiceProjects} action={generateInvoiceAction} />
+            <InvoiceGenerateForm key={requestedProject} requestedProject={requestedProject}
+              projects={invoiceProjects} action={generateInvoiceAction} />
           </CardContent>
         </Card>
       )}

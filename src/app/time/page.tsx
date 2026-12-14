@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { format, startOfWeek } from "date-fns";
+import { format } from "date-fns";
+import { selectedWeek, WeekNavigation } from "@/components/layout/week-navigation";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/prisma";
 import { listMyTimeEntries, listPendingApprovals } from "@/lib/time/service";
@@ -36,13 +37,13 @@ export default async function TimePage({
   if (!session?.user) redirect("/login");
 
   const sp = await searchParams;
-  const weekDate = sp.week ? new Date(sp.week) : new Date();
+  const weekStart = selectedWeek(sp.week);
   const org = await prisma.organization.findUnique({
     where: { id: session.user.organizationId },
   });
 
   const [entries, projects, pending] = await Promise.all([
-    listMyTimeEntries(session.user.organizationId, session.user.id, weekDate),
+    listMyTimeEntries(session.user.organizationId, session.user.id, weekStart),
     listProjects(session.user.organizationId),
     hasMinRole(session.user.role, "MANAGER")
       ? listPendingApprovals(session.user.organizationId)
@@ -50,15 +51,15 @@ export default async function TimePage({
   ]);
 
   const activeProjects = projects.filter((p) => p.status === "ACTIVE");
-  const weekStart = startOfWeek(weekDate, { weekStartsOn: 1 });
 
   return (
-    <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
+    <AppShell orgName={org?.name ?? session.user.organizationSlug} userName={session.user.name} userRole={session.user.role}>
       <PageHeader
         title="Time"
         description="Log hours, submit for approval, and review team timesheets."
       />
 
+      <WeekNavigation week={weekStart} page="/time" />
       <Card className="mb-6">
         <CardHeader>
           <CardTitle>Log Time</CardTitle>
@@ -148,9 +149,9 @@ export default async function TimePage({
       </Card>
 
       {pending.length > 0 && (
-        <Card>
+        <Card id="approvals" className="scroll-mt-20">
           <CardHeader>
-            <CardTitle>Pending Approvals</CardTitle>
+            <CardTitle>Pending Approvals · All weeks</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {pending.map((e) => (

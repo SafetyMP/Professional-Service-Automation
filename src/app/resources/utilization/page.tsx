@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { selectedWeek, WeekNavigation } from "@/components/layout/week-navigation";
 import { UserCog } from "lucide-react";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/prisma";
@@ -17,25 +19,30 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-export default async function UtilizationPage() {
+export default async function UtilizationPage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
   const org = await prisma.organization.findUnique({
     where: { id: session.user.organizationId },
   });
-  const report = await getUtilizationReport(session.user.organizationId, new Date());
+  const week = selectedWeek((await searchParams).week);
+  const report = await getUtilizationReport(session.user.organizationId, week);
 
   return (
-    <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
+    <AppShell orgName={org?.name ?? session.user.organizationSlug} userName={session.user.name} userRole={session.user.role}>
       <PageHeader
         title="Utilization"
-        description="Weekly capacity vs. allocation and actual hours across the team."
+        description="Compare planned hours with approved time. Utilization excludes submitted entries."
       />
 
+      <WeekNavigation week={week} page="/resources/utilization" />
       <Card>
         <CardHeader>
-          <CardTitle>This Week</CardTitle>
+          <CardTitle>Capacity and approved hours</CardTitle>
+          <Link href="/resources" className="inline-flex min-h-9 items-center text-sm text-teal-800 underline underline-offset-4">
+            Review profiles and allocations
+          </Link>
         </CardHeader>
         <CardContent>
           {report.length === 0 ? (

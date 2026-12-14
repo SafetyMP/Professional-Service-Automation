@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { buildSync } from "esbuild";
 import { billingRepo, billingSource, singleDraftSources } from "../src/app/case/billing-source";
 
@@ -41,6 +41,8 @@ writeFileSync("out/READ-ME.txt", "Synthetic project accounting cases. Open index
   "Register and build instructions: https://github.com/SafetyMP/Professional-Service-Automation/blob/main/docs/guides/exception-queue.md\n" +
   "friday.html adds a return link to the standalone technical appendix:\n" + oldFile("READ-ME.txt").toString());
 buildSync({
+  // The progress calculator imports Prisma's browser runtime, which includes decimal.js.
+  banner: { js: "/*! decimal.js\n" + readFileSync("src/app/case/decimal-LICENSE", "utf8") + "*/" },
   entryPoints: ["scripts/demo-entry.tsx"], outfile: "out/queue.js",
   define: { "process.env.NODE_ENV": '"production"' },
   platform: "browser", target: "es2020", jsx: "automatic", bundle: true, minify: true,

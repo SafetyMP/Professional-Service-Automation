@@ -194,7 +194,6 @@
 .rp-output code { font: inherit; overflow-wrap: anywhere; }
 .rp-output strong { color: #ffcacb; }
 
-.rp-technical > .rp-explore-link { display: inline-flex; align-items: center; min-height: 36px; margin: 0; text-decoration: underline; }
 .rp #practice {
   display: grid; grid-template-columns: minmax(270px, 34%) minmax(0, 1fr);
   border-bottom: 3px double var(--ink); scroll-margin-top: 18px; font-size: 15px;
@@ -215,4 +214,29 @@
   .rp-practice-nav { padding: 14px 10px; border-right: 0; }
   .rp-practice-nav h2 { margin-bottom: 8px; }
   .rp-practice-case { padding: 14px 0; }
+}
+
+.rp-week-nav, .rp-week-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; }
+.rp-week-nav a, .rp-week-heading button {
+  display: inline-flex; align-items: center; padding: 0; min-height: 32px; text-decoration: underline; text-underline-offset: 3px;
+  font: 600 14px/1.35 Arial, sans-serif; border: 0; color: var(--brand); background: transparent;
+}
+.rp-week { margin: 10px 0 24px; border-block: 3px double var(--ink); padding: 4px 0 14px; scroll-margin-top: 10px; }
+.rp-week-heading h2 { font: normal 30px/1.2 Georgia, serif; }
+.rp-week-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); margin: 14px 0; }
+.rp-week-input, .rp-week-ledger { padding: 18px; display: grid; gap: 14px; align-content: start; }
+.rp-week-input { background: #f9f4ef; }
+.rp-week-input input { display: block; margin-top: 10px; }
+.rp-week-ledger { font-size: 15px; }
+.rp-week-ledger dl div { border-bottom: 1px solid var(--rule); padding: 4px 0; }
+.rp-week-ledger dl div:last-child { color: var(--brand); border: 0; font-weight: 700; }
+.rp-week-ledger dd { font: bold 15px/1.4 var(--numbers); }
+.rp-week .rp-evidence { margin: 0; padding: 0; border: 0; }
+.rp-week .rp-week-limit, .rp-week .rp-week-context { font-size: 14px; color: var(--slate); }
+.rp #register-check { scroll-margin-top: 12px; }
+.rp-week button:disabled { background: #ebe6e3; }
+@media (max-width: 740px) {
+  .rp-week-grid { grid-template-columns: 1fr; margin: 10px 0; }
+  .rp-week-input, .rp-week-ledger { padding: 12px; gap: 9px; font-size: 15px; }
+  .rp-week-heading h2 { font-size: 24px; }
 }

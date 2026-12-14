@@ -1,6 +1,9 @@
 import type { Prisma } from "@prisma/client";
 import { differenceInCalendarDays, startOfWeek, endOfWeek } from "date-fns";
 import { withOrgContext } from "@/lib/tenancy/with-org-context";
+import { approvedHours, utilizationPercent } from "./utilization";
+
+export { approvedHours } from "./utilization";
 
 export async function listResourceProfiles(organizationId: string) {
   return withOrgContext(organizationId, (tx) =>
@@ -73,16 +76,6 @@ export type UtilizationRow = {
   overAllocated: boolean;
 };
 
-/** Utilization is approved time over capacity. Submitted time is not yet approved. */
-export function approvedHours(
-  entries: { userId: string; hours: number; status: string }[],
-  userId: string,
-): number {
-  return entries
-    .filter((entry) => entry.userId === userId && entry.status === "APPROVED")
-    .reduce((sum, entry) => sum + entry.hours, 0);
-}
-
 export async function getUtilizationReport(
   organizationId: string,
   weekDate: Date,
@@ -133,8 +126,7 @@ export async function getUtilizationReport(
       );
 
       const capacityHours = Number(profile.weeklyCapacityHrs);
-      const utilizationPct =
-        capacityHours > 0 ? Math.round((actualHours / capacityHours) * 100) : 0;
+      const utilizationPct = utilizationPercent(actualHours, capacityHours);
 
       return {
         userId: profile.userId,

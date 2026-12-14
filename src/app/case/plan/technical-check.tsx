@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { reviewRegister } from "@/lib/billing/review-register";
 import { billingRepo, billingSource } from "../billing-source";
 import register from "../queue/register.json";
+import { ProjectWeek } from "./project-week";
 import { practice } from "./practice";
 
 const warehouse = register.orders[0];
@@ -17,6 +18,7 @@ function Source({ file, label }: { file?: string; label: string }) {
 export function TechnicalCheck({ revised, amounts }: { revised: boolean; amounts: number[] }) {
   const revisions = revised ? warehouse.revisions : warehouse.revisions.slice(0, -1);
   const current = revisions[revisions.length - 1];
+  const [run, setRun] = useState(0);
   const [bps, setBps] = useState(current.acceptedBps);
   const [result] = reviewRegister({ currency: "USD", orders: [{
     ...warehouse,
@@ -24,10 +26,20 @@ export function TechnicalCheck({ revised, amounts }: { revised: boolean; amounts
     drafts: warehouse.drafts.map((d, i) => ({ ...d, revision: current.id, amountCents: amounts[i] }))
       .filter(d => d.amountCents > 0),
   }] });
+  function restore(event: MouseEvent<HTMLAnchorElement>) {
+    setBps(current.acceptedBps);
+    setRun(value => value + 1);
+    event.currentTarget.closest("details")?.removeAttribute("open");
+  }
   return <details id="technical-title" className="rp-memo rp-technical">
     <summary>Technical · Register calculation</summary>
-    <a href="#practice" className="rp-explore-link">Explore all {practice.length} application areas ↓</a>
-    <h2>Test the approval boundary</h2>
+    <div className="rp-week-nav">
+      <a href="#worksheet" onClick={restore}>Back to Friday ↑</a>
+      <a href="#register-check">Approval boundary ↓</a>
+      <a href="#practice">Explore all {practice.length} application areas ↓</a>
+    </div>
+    <ProjectWeek key={run} />
+    <h2 id="register-check">Test the approval boundary</h2>
     <p>{revised ? "After the client call." : "Before the call, at 08:00."} Replay the current amounts as replacement drafts under {current.id}. Move the approval by one basis point
       (0.01 percentage points) to see where the plan stops fitting. This test leaves the worksheet unchanged.</p>
     <div className="rp-lines">
@@ -70,10 +82,7 @@ export function TechnicalCheck({ revised, amounts }: { revised: boolean; amounts
         stored invoice totals before creating a draft. This replay makes no database writes and cannot verify delivery or payment.</p>
     </section>
     <PracticeExplorer />
-    <a href="#worksheet" onClick={event => {
-      setBps(current.acceptedBps);
-      event.currentTarget.closest("details")?.removeAttribute("open");
-    }}>Restore approval and return to the plan ↑</a>
+    <a href="#worksheet" onClick={restore}>Restore approval and return to the plan ↑</a>
   </details>;
 }
 

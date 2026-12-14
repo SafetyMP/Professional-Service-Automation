@@ -57,14 +57,14 @@ export const practice: Topic[] = [
   {
     title: "Clients, projects and tasks",
     question: "Who can open an engagement?",
-    overview: "Managers maintain client contacts, archive inactive clients and set up projects with a budget, billing model and rate override. They assign members and create or complete tasks.",
+    overview: "Managers edit contacts, archive clients and set project budgets and billing models. A stored rate override takes priority over profile rates. They assign members and create or complete tasks.",
     examples: [
       ["Consultant", () => hasMinRole("CONSULTANT", "MANAGER") ? "Project setup allowed" : "Project setup denied"],
       ["Manager", () => hasMinRole("MANAGER", "MANAGER") ? "Project setup allowed" : "Project setup denied"],
     ],
     verify: "In the local app, create a client and a project as a manager. Add a member and complete a task. The role test checks the permission threshold only.",
-    code: [["Clients", "lib/clients/service.ts"], ["Projects", "lib/projects/service.ts"], ["Actions", "src/app/actions.ts"], ["Roles", "lib/auth/rbac.ts"]],
-    checks: [["Role hierarchy", "tests/rbac.test.ts"]],
+    code: [["Contact editor", "src/app/clients/page.tsx"], ["Project workspace", "src/app/projects/[id]/page.tsx"], ["Clients", "lib/clients/service.ts"], ["Projects", "lib/projects/service.ts"], ["Actions", "src/app/actions.ts"], ["Roles", "lib/auth/rbac.ts"]],
+    checks: [["Role hierarchy", "tests/rbac.test.ts"], ["Manager workflow", "tests/e2e/workflows.spec.ts"]],
   },
   {
     title: "Staffing, time and dashboard",
@@ -75,8 +75,8 @@ export const practice: Topic[] = [
       ["32 h approved", "Budget burn still includes 32 h. Utilization rises to 80%. Approved billable time can enter unbilled work."],
     ],
     verify: "Compare /resources/utilization with /dashboard before and after approval. A 44 h allocation for that week exceeds capacity either way. Allocations spanning weeks are prorated.",
-    code: [["Profiles and plans", "lib/resources/service.ts"], ["Time approvals", "lib/time/service.ts"], ["Dashboard", "lib/dashboard/service.ts"]],
-    checks: [["Approved hours", "tests/utilization.test.ts"], ["Dashboard smoke test", "tests/e2e/smoke.spec.ts"]],
+    code: [["Workflow guide", "src/app/dashboard/workflows.tsx"], ["Week selection", "src/components/layout/week-navigation.tsx"], ["Profiles and plans", "lib/resources/service.ts"], ["Time approvals", "lib/time/service.ts"], ["Dashboard", "lib/dashboard/service.ts"]],
+    checks: [["Role and week tests", "tests/e2e/workflows.spec.ts"], ["Approved hours", "tests/utilization.test.ts"], ["Dashboard smoke test", "tests/e2e/smoke.spec.ts"]],
   },
   {
     title: "Expenses and receipts",
@@ -87,7 +87,7 @@ export const practice: Topic[] = [
       ["Internal travel", "The same $90 approved trip adds cost only. It reduces project margin by $90."],
     ],
     verify: "Compare approved entries in /expenses and the profitability report. Receipt validation accepts JPG, PNG, WebP or PDF up to 5 MiB. The app needs persistent file storage.",
-    code: [["Approval", "lib/expenses/service.ts"], ["Categories", "lib/expenses/categories.ts"], ["Totals", "lib/expenses/summary.ts"], ["Storage", "lib/expenses/receipt-storage.ts"], ["Read access", "src/app/api/expenses/[id]/receipt/route.ts"]],
+    code: [["Expense actions", "src/app/expenses/page.tsx"], ["Approval", "lib/expenses/service.ts"], ["Categories", "lib/expenses/categories.ts"], ["Totals", "lib/expenses/summary.ts"], ["Storage", "lib/expenses/receipt-storage.ts"], ["Read access", "src/app/api/expenses/[id]/receipt/route.ts"]],
     checks: [["Receipts", "tests/expenses.test.ts"], ["Expense forms", "tests/e2e/expenses.spec.ts"], ["Cost treatment", "tests/profitability.test.ts"]],
   },
   {
@@ -102,13 +102,13 @@ export const practice: Topic[] = [
   {
     title: "Billing models and reservations",
     question: "Can two writers spend the same balance?",
-    overview: "Time and materials uses approved, unbilled work at an agreed rate plus eligible expenses. Milestones use ready work. Fixed fees and retainers accept an amount or progress. Test a $100 contract with $75 already committed.",
+    overview: "Time and materials uses approved, unbilled work at an agreed rate plus eligible expenses. Milestones use ready work. The form takes a fixed fee or retainer amount and supports accepted progress on fixed fees. Test a $100 contract with $75 already committed.",
     examples: [
       ["Request $25", () => reservationFits(BigInt(10000), BigInt(7500), BigInt(2500)) ? "Fits · $100 committed" : "Over the contract limit"],
       ["Request $75", () => reservationFits(BigInt(10000), BigInt(7500), BigInt(7500)) ? "Fits" : "Blocked · $150 would exceed the contract"],
     ],
     verify: "The database test races two $75 drafts under a project lock. One succeeds and a $25 final draft fits. Here only the integer-cent comparison runs. A missing agreed rate blocks a time draft.",
-    code: [["Draft writer", "lib/billing/service.ts"], ["Progress and retainer", "lib/billing/contract-billing.ts"], ["Limit rule", "lib/billing/contract-reservation.generated.ts"]],
+    code: [["Admin preview", "src/components/billing/invoice-generate-form.tsx"], ["Draft writer", "lib/billing/service.ts"], ["Progress and retainer", "lib/billing/contract-billing.ts"], ["Limit rule", "lib/billing/contract-reservation.generated.ts"]],
     checks: [["Concurrent writers", "tests/integration/contract-reservations.ts"], ["Rates", "tests/billing.test.ts"], ["Progress", "tests/contract-billing.test.ts"]],
   },
   {
@@ -120,8 +120,8 @@ export const practice: Topic[] = [
       ["Issued", () => "SENT → " + invoiceSubtotalClass.SENT],
       ["Paid", () => "PAID → " + invoiceSubtotalClass.PAID],
     ],
-    verify: "Run npm run realize locally to check issue and void transitions. In the connected app, inspect invoice numbering, line CSV, the print view and PDF. No files are generated here.",
-    code: [["Ledger rules", "lib/billing/realization.ts"], ["Status table", "lib/billing/invoice-ledger.generated.ts"], ["Invoice detail", "src/app/invoices/[id]/page.tsx"], ["PDF builder", "lib/billing/invoice-pdf.ts"], ["Lifecycle CLI", "scripts/realize-demo.ts"]],
+    verify: "Run npm run realize locally. On an invoice, admins choose Mark Sent then Mark Paid, or Void draft before issue. These update local records only. Members can inspect lines, PDF, print and balanced journals even on drafts. No files are generated here.",
+    code: [["Ledger rules", "lib/billing/realization.ts"], ["Status table", "lib/billing/invoice-ledger.generated.ts"], ["Invoice list", "src/app/invoices/page.tsx"], ["Invoice detail", "src/app/invoices/[id]/page.tsx"], ["PDF builder", "lib/billing/invoice-pdf.ts"], ["Lifecycle CLI", "scripts/realize-demo.ts"]],
     checks: [["Status and CSV", "tests/billing.test.ts"], ["PDF test", "tests/invoice-pdf.test.ts"]],
   },
   {
@@ -138,7 +138,7 @@ export const practice: Topic[] = [
     question: "How does a reversal affect the ledger?",
     overview: "Invoice lines round to cents before summation. A mismatch between the subtotal and posted lines blocks journal output. Inspect the generated debit and credit directions for $120 of services and $30 of expenses.",
     examples: [["Positive lines", () => journal("positive")], ["Negative lines", () => journal("negative")]],
-    verify: "Compare a single and a batch journal in the tests. Configured receivable, service and expense accounts feed generic, Xero and QuickBooks CSV formats. The browser only looks up the journal sides.",
+    verify: "The admin batch excludes drafts. Compare generic, Xero and QuickBooks formats in the tests. One mismatched subtotal suppresses all three journal formats for a batch. The browser only looks up directions.",
     code: [["Line rounding", "lib/billing/posting.ts"], ["Journal sides", "lib/billing/journal-sides.generated.ts"], ["Reconciliation", "lib/billing/journal-postings.ts"], ["Formats", "lib/billing/accounting-export.ts"], ["Accounts", "lib/settings/accounting.ts"]],
     checks: [["Rounding", "tests/invoice-posting.test.ts"], ["Balance", "tests/journal-balance.test.ts"], ["Formats", "tests/accounting-export.test.ts"]],
   },
@@ -151,8 +151,8 @@ export const practice: Topic[] = [
       ["QuickBooks", "Journal entry · The credit uses a positive 120 amount, a Credit posting type and an account reference."],
     ],
     verify: "Inspect mappings and token tests locally. A live push requires credentials, a connection and provider access. No request runs here. A missing local ID after an interrupted push requires reconciliation.",
-    code: [["Xero push", "lib/accounting/xero/push-invoice.ts"], ["QuickBooks push", "lib/accounting/quickbooks/push-invoice.ts"], ["Connections", "lib/accounting/connections.ts"], ["State", "lib/accounting/oauth-state.ts"], ["Token vault", "lib/crypto/token-vault.ts"]],
-    checks: [["Xero mapping", "tests/milestones-validation.test.ts"], ["QuickBooks mapping", "tests/quickbooks-journals.test.ts"], ["Refresh", "tests/accounting-connections.test.ts"], ["OAuth", "tests/oauth-state.test.ts"]],
+    code: [["Connection settings", "src/app/settings/accounting/page.tsx"], ["Xero push", "lib/accounting/xero/push-invoice.ts"], ["QuickBooks push", "lib/accounting/quickbooks/push-invoice.ts"], ["Connections", "lib/accounting/connections.ts"], ["State", "lib/accounting/oauth-state.ts"], ["Token vault", "lib/crypto/token-vault.ts"]],
+    checks: [["Settings access", "tests/e2e/accounting.spec.ts"], ["Xero mapping", "tests/milestones-validation.test.ts"], ["QuickBooks mapping", "tests/quickbooks-journals.test.ts"], ["Refresh", "tests/accounting-connections.test.ts"], ["OAuth", "tests/oauth-state.test.ts"]],
   },
   {
     title: "Identity, isolation and audit",

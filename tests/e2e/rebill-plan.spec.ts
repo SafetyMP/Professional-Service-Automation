@@ -48,6 +48,14 @@ for (const width of [390, 1280]) {
     await button("Total, work and order").click();
     await expect(memo).toContainText("already catch the $100 error");
     await page.getByRole("link", { name: "Technical", exact: true }).click();
+    const week = page.getByRole("region", { name: "Run a project week" });
+    await week.getByRole("button", { name: "Approve 8 h" }).press("Enter");
+    await expect(week).toContainText("32 / 40 h · 80%");
+    await week.getByRole("button", { name: "Draft $1,200" }).click();
+    await week.getByRole("button", { name: "Mark sent" }).click();
+    await expect(week).toContainText("Issued$4,800");
+    await week.getByRole("button", { name: "Mark paid" }).click();
+    await expect(week).toContainText("Payment recorded");
     await button("−1 bp").click();
     await expect(page.getByTestId("technical-evidence")).toContainText("$6.00 over");
     await page.getByRole("link", { name: /Restore approval/ }).click();

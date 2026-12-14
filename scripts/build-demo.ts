@@ -6,7 +6,13 @@ import { buildSync } from "esbuild";
 const previous = "af2b34b387f0bc602408ce8b250b8fe006234d26";
 const oldFile = (name: string) => execFileSync("git", ["show", previous + ":" + name]);
 mkdirSync("out/licenses", { recursive: true });
-writeFileSync("out/friday.html", oldFile("index.html"));
+const analysis = oldFile("index.html").toString();
+if (!analysis.includes("<body>")) throw new Error("Missing analysis document body");
+writeFileSync("out/friday.html", analysis.replace("<body>", `<body>
+<nav aria-label="Worksheet navigation" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:white;border-bottom:3px double #191715;padding:14px 5%;font:600 15px/1.4 Arial,sans-serif;color:#191715">
+<span>Technical appendix · Single draft</span>
+<a style="color:#a41225;text-decoration:underline" href="./index.html">Back to Friday close</a>
+</nav>`));
 for (const file of ["Inter-OFL.txt", "LICENSE", "react-LICENSE", "react-dom-LICENSE", "scheduler-LICENSE", "tailwindcss-LICENSE"]) {
   writeFileSync("out/licenses/" + file, oldFile("licenses/" + file));
 }
@@ -14,7 +20,7 @@ copyFileSync("node_modules/zod/LICENSE", "out/licenses/zod-LICENSE");
 writeFileSync("out/.nojekyll", "");
 writeFileSync("out/READ-ME.txt", "Synthetic project accounting cases. Open index.html in a browser.\n" +
   "Register and build instructions: https://github.com/SafetyMP/Professional-Service-Automation/blob/main/docs/guides/exception-queue.md\n" +
-  "friday.html preserves this earlier standalone exercise:\n" + oldFile("READ-ME.txt").toString());
+  "friday.html adds a return link to the standalone technical appendix:\n" + oldFile("READ-ME.txt").toString());
 buildSync({
   entryPoints: ["scripts/demo-entry.tsx"], outfile: "out/queue.js",
   define: { "process.env.NODE_ENV": '"production"' },

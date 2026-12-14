@@ -5,6 +5,7 @@ export const metadata = {
   description: "Allocate two competing billing requests after a consulting client revises its sign-off.",
 };
 
-export default function PlanPage() {
-  return <RebillPlan queueHref="/case/queue" />;
+export default async function PlanPage({ searchParams }: { searchParams: Promise<{ split?: string | string[] }> }) {
+  const { split } = await searchParams;
+  return <RebillPlan queueHref="/case/queue" split={typeof split === "string" ? split : null} />;
 }

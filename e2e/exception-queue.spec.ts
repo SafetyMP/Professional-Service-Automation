@@ -35,13 +35,15 @@ for (const width of [390, 1280]) {
     await button("Reset case").click();
     await expect(status).toContainText("$7,000 over acceptance");
     for (const [id, text] of [["RD-07", "issued invoice"], ["LS-22", "newer sign-off"]]) {
-      if (width < 841) await page.getByRole("combobox", { name: "Order" }).selectOption(id);
-      else await page.getByRole("button", { name: new RegExp(id) }).click();
+      await page.getByRole("link", { name: new RegExp(id) }).click();
+      await expect(page).toHaveURL(new RegExp("order=" + id));
       await expect(opening).toContainText(id === "RD-07" ? "route planning client" : "launch client");
       await expect(status).toContainText(text);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
-    await button("Credit note case").click();
+    await page.getByRole("link", { name: /RD-07/ }).click();
+    await expect(page.locator(".rp-desk")).toBeVisible();
+    await expect(page.locator('a[href="/case"]')).toHaveCount(0);
     await button("Pending $1,600").press("Enter");
     await expect(status).toContainText("$1,600 over acceptance");
     await expect(status).toContainText("pending");
@@ -59,7 +61,11 @@ for (const width of [390, 1280]) {
     await expect(status).toContainText("$1,600 over acceptance");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(writes).toEqual([]);
-    await page.getByRole("link", { name: /Single-draft case/ }).click();
+    await page.getByRole("link", { name: "Back to plan" }).click();
+    await expect(page).toHaveURL(/\/case\/plan$/);
+    await page.goto("/case");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Should Finance hold D-042?");
+    await page.getByRole("link", { name: "Back to Friday close" }).click();
+    await expect(page).toHaveURL(/\/case\/plan$/);
   });
 }

@@ -2,7 +2,7 @@
 
 [Try the public queue](https://safetymp.github.io/Professional-Service-Automation/?order=WD-14) · [Example input](../../src/app/case/queue/register.json) · [Review code](../../lib/billing/review-register.ts) · [Tests](../../tests/review-register.test.ts)
 
-The project accountant needs to know which invoices and open drafts depend on a changed client sign-off. The queue shows the original records in order of exposure. The public browser exercise uses only synthetic records. Switching orders resets a simulation. **Download review** keeps both the received order and your preview, including the IDs of any drafts you removed.
+The project accountant needs to know which invoices and open drafts depend on a changed client sign-off. Select **Inspect the register** from [Friday close](https://safetymp.github.io/Professional-Service-Automation/) to check the original requests. The tabs list orders by exposure. **Back to plan** restores the amounts you chose. The proposal never replaces the records you are checking. The public browser exercise uses only synthetic records. Switching orders resets a simulation. **Download review** keeps both the received order and your preview, including the IDs of any drafts you removed.
 
 ## Try three decisions
 
@@ -12,11 +12,11 @@ The project accountant needs to know which invoices and open drafts depend on a 
 | RD-07 | Compare the issued invoice with the smaller sign-off | $16,000 issued against $14,400 accepted. Finance must reconcile the $1,600 excess even without open drafts. |
 | LS-22 | Switch between two 60% sign-offs | The dollar amount still fits. D-246 refers to the superseded record and its owner should check the revision. |
 
-A prior sign-off comparison holds the invoice register fixed. It does not reconstruct the precise moment each invoice was issued. The old [Friday exercise](https://safetymp.github.io/Professional-Service-Automation/friday.html) still lets you investigate an incorrect purchase order.
+A prior sign-off comparison holds the invoice register fixed. It does not reconstruct the precise moment each invoice was issued. The [technical appendix](../README.md#technical-appendix) separately traces a single draft with an incorrect purchase order.
 
 ## Does the credit actually cover the correction?
 
-[Open RD-07](https://safetymp.github.io/Professional-Service-Automation/?order=RD-07) or choose **Credit note case**. Finance needs to answer the client about invoice I-105. Keep the latest sign-off selected and compare these independent versions of a credit file.
+[Open RD-07](https://safetymp.github.io/Professional-Service-Automation/?order=RD-07) or choose **RD-07 Credit note**. Finance needs to answer the client about invoice I-105. Keep the latest sign-off selected and compare these independent versions of a credit file.
 
 | File | Posted | Pending | Net issued | Excess over $14,400 |
 | --- | ---: | ---: | ---: | ---: |
@@ -84,6 +84,8 @@ The local app exposes the [rebilling planner](rebilling.md) at `/case/plan`, the
 git fetch --depth=1 origin af2b34b387f0bc602408ce8b250b8fe006234d26
 npm ci
 npm run build:demo
+npx playwright install chromium
+node --import tsx scripts/check-demo.ts
 ```
 
-Open `out/index.html` or serve the generated folder locally. The [build script](../../scripts/build-demo.ts) includes only the planner and queue bundle, static case, notices and licenses. The generated `friday.html` is the earlier standalone file. The entry point forwards old case parameters and fragments, including `?progress=50&treatment=issue&trial=voided#technical/selected`. The Pages branch publishes the contents of `out/` separately from the application branch.
+Open `out/index.html` or serve the generated folder locally. The [build script](../../scripts/build-demo.ts) includes only the planner and queue bundle, static case, notices and licenses. The generated `friday.html` adds a return link above the earlier standalone file. The entry point forwards old case parameters and fragments, including `?progress=50&treatment=issue&trial=voided#technical/selected`. The Pages branch publishes the contents of `out/` separately from the application branch.

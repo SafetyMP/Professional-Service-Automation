@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CaseLink } from "../case-state";
 import { SelectedTrace } from "./selected-trace";
 
@@ -5,7 +6,8 @@ export function TechnicalCaseContent() {
   return (
     <main className="min-h-screen bg-[#f6f4ee] px-4 py-6 text-[#302921] sm:px-8">
       <article className="mx-auto max-w-3xl">
-        <nav aria-label="Technical guide navigation" className="mb-5">
+        <nav aria-label="Technical guide navigation" className="mb-5 flex flex-wrap justify-between gap-4">
+          <Link href="/case/plan" className="text-sm font-semibold text-[#a41225] underline">Back to Friday close</Link>
           <CaseLink path="/case" className="text-sm font-semibold text-[#6c4b12] underline underline-offset-4">Back to the billing case</CaseLink>
         </nav>
         <header className="rounded-t-xl border-t-4 border-[#b58d53] bg-[#342c25] p-5 text-white sm:p-7">

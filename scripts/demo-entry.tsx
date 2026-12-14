@@ -6,10 +6,11 @@ const target = document.getElementById("root");
 if (!target) throw new Error("Missing billing queue root");
 const params = new URLSearchParams(location.search);
 const legacy = ["progress", "treatment", "previous", "reviews", "minutes", "choice", "trial"];
-if (legacy.some(key => params.has(key)) || /^#(technical|docket|prebill|pilot|selected|handoff|reviews|minutes|engagement|cutoff|trace-panel)(\/|$)/.test(location.hash)) {
+const split = params.get("split");
+if (params.has("order")) {
+  createRoot(target).render(<BillingQueue initialOrder={params.get("order")} planHref="./index.html" split={split} />);
+} else if (legacy.some(key => params.has(key)) || /^#(technical|docket|prebill|pilot|selected|handoff|reviews|minutes|engagement|cutoff|trace-panel)(\/|$)/.test(location.hash)) {
   location.replace("./friday.html" + location.search + location.hash);
-} else if (params.has("order")) {
-  createRoot(target).render(<BillingQueue previousHref="./friday.html" initialOrder={params.get("order")} />);
 } else {
-  createRoot(target).render(<RebillPlan queueHref="?order=WD-14" />);
+  createRoot(target).render(<RebillPlan queueHref="?order=WD-14" split={split} />);
 }

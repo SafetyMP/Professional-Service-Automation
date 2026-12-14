@@ -25,5 +25,13 @@ for (const width of [390, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.getByRole("link", { name: "Inspect the register" }).click();
     await expect(page.locator(".bq-result")).toContainText("$7,000 over acceptance");
+    await page.getByRole("link", { name: /RD-07/ }).click();
+    await page.getByRole("button", { name: "Posted $600" }).click();
+    await expect(status).toContainText("$1,000 over acceptance");
+    await page.getByRole("link", { name: "Back to plan" }).click();
+    await expect(status).toContainText("Exact fit");
+    await expect(page.getByRole("slider", { name: "Jo Park proposal" })).toHaveValue("190000");
+    await page.goto("/case/queue?order=RD-07");
+    await expect(status).toContainText("$1,600 over acceptance");
   });
 }

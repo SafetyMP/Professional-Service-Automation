@@ -181,3 +181,15 @@
   .rp-routes button::after { content: "↓"; right: 8px; }
   .rp-decision h2 { font-size: 21px; }
 }
+
+.rp-source { border-block: 1px solid var(--rule); padding: 14px 0; font-size: 15px; }
+.rp-source header { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; align-items: center; padding: 0; }
+.rp-source h3 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+.rp-source p { margin: 8px 0 0; line-height: 1.65; }
+.rp-source a { display: inline-block; line-height: 1.8; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+.rp-source .rp-output {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px;
+  font: 14px/1.5 var(--numbers); color: white; background: var(--ink); padding: 12px; margin: 12px 0;
+}
+.rp-output code { font: inherit; overflow-wrap: anywhere; }
+.rp-output strong { color: #ffcacb; }

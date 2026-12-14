@@ -4,8 +4,8 @@ import { useState, type ReactNode } from "react";
 import { CaseLink, useCaseState } from "../case-state";
 import { billingSnapshot, contract, dispositionLabels, dollars, draftAmount, priorBill, signoffs } from "../selection";
 import trials from "./trials.json";
+import { billingRepo, billingSource, singleDraftSources } from "../billing-source";
 
-const repository = "https://github.com/SafetyMP/Professional-Service-Automation/blob/afaf97f59dd88c840d5b9c8fff7ffaf2710beca1/";
 const link = "font-medium text-[#6c4b12] underline underline-offset-4";
 const control = "rounded-md border border-[#958774] bg-white px-3 py-2 text-sm font-semibold text-[#34291f] aria-pressed:border-[#48392c] aria-pressed:bg-[#48392c] aria-pressed:text-white";
 const details = "rounded-lg border border-[#d8d2c7] bg-white px-4 py-3 text-sm";
@@ -14,19 +14,19 @@ const dispositions = {
   issue: {
     effect: "The simulated register moves D-042 to SENT. The $6,000 moves from reserved to issued.",
     stored: "The issue transaction sets the stored invoice to SENT and writes an audit entry. The client still needs to match the invoice to its purchase order. Finance needs a receipt to establish payment.",
-    source: "lib/billing/service.ts#L614-L639",
+    source: singleDraftSources.issue,
     label: "Issue transaction and audit entry",
   },
   void: {
     effect: "The simulated register removes D-042. The $6,000 reservation is removed; the current acceptance determines what is available for a new draft.",
     stored: "The void transaction deletes the open draft. Its invoice number is never reused. Finance has to prepare a replacement and confirm the client reference before issuing it.",
-    source: "lib/billing/service.ts#L641-L650",
+    source: singleDraftSources.void,
     label: "Void transaction and invoice numbering",
   },
   hold: {
     effect: "D-042 stays DRAFT. Its $6,000 remains reserved while the team checks the reference.",
     stored: "Holding means leaving the draft open. The next billing calculation still picks it up. The delivery manager and project accountant decide when the client reference has been confirmed.",
-    source: "lib/billing/service.ts#L400-L419",
+    source: singleDraftSources.hold,
     label: "How the next draft sees the reservation",
   },
 } as const;
@@ -38,7 +38,7 @@ const ledgerRows = [
 ] as const;
 
 function Source({ path, children }: { path: string; children: ReactNode }) {
-  return <a className={link} href={repository + path}>{children}</a>;
+  return <a className={link} href={billingSource + path} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 
 export function SelectedTrace() {
@@ -54,7 +54,10 @@ export function SelectedTrace() {
   return (
     <div className="space-y-4 pb-10">
       <section id="selected" aria-label="Selected billing trace" className="rounded-b-xl border border-[#d8d2c7] bg-white p-5 sm:p-7">
-        <p className="font-semibold">WD-14 · Draft D-042</p>
+        <div className="flex flex-wrap justify-between gap-2">
+          <p className="font-semibold">WD-14 · Draft D-042</p>
+          <a className={link} href={billingRepo} target="_blank" rel="noopener noreferrer">PSA on GitHub ↗</a>
+        </div>
         <p className="mt-1 text-sm text-[#655b50]">{signoff.record} · {signoff.through} · {progress}% accepted · {treatment ? dispositionLabels[treatment] : "Awaiting your decision"}</p>
         <div role="group" aria-label="Trace steps" className="my-5 flex flex-wrap gap-2">
           {stages.map((name) => (
@@ -69,7 +72,7 @@ export function SelectedTrace() {
               <p>In the connected workspace an administrator enters the progress percentage. The billing service loads that organization’s project, client and invoice subtotals. The accountant checks the signed document and purchase order outside the calculation.</p>
               <div className={links}>
                 <Source path="src/app/actions.ts#L186-L202">Progress entry</Source>
-                <Source path="lib/billing/service.ts#L389-L419">Project and invoice lookup</Source>
+                <Source path={singleDraftSources.project}>Project and invoice lookup</Source>
               </div>
             </>
           )}
@@ -80,8 +83,8 @@ export function SelectedTrace() {
               <p className="rounded bg-white px-3 py-2 text-sm"><strong>{selected ? "With your decision" : "Before a decision"}</strong> · {dollars.format(current.issued)} issued + {dollars.format(current.reserved)} reserved = {dollars.format(current.issued + current.reserved)} committed.</p>
               {current.overcommitted > 0 && <p>Commitments exceed accepted work by {dollars.format(current.overcommitted)}. Reconcile the records before creating a draft.</p>}
               <div className={links}>
-                <Source path="lib/billing/realization.ts#L30-L49">Invoice status totals</Source>
-                <Source path="lib/billing/contract-billing.ts#L5-L19">Progress billing formula</Source>
+                <Source path={singleDraftSources.totals}>Invoice status totals</Source>
+                <Source path={singleDraftSources.progress}>Progress billing formula</Source>
               </div>
             </>
           )}
@@ -142,7 +145,7 @@ export function SelectedTrace() {
             <div className={links}>
               <Source path="scripts/record-billing-case.ts#L7-L23">Trial generator</Source>
               <Source path="src/app/case/technical/trials.json#L1-L30">Recorded outputs</Source>
-              <Source path="tests/contract-billing.test.ts#L17-L23">Contract tests</Source>
+              <Source path={singleDraftSources.test}>Contract tests</Source>
             </div>
           </div>
         </details>

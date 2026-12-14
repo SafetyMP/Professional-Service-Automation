@@ -129,3 +129,17 @@ describe("invoice-linked credits in one complete snapshot", () => {
     });
   });
 });
+
+test("one basis point changes WD-14 by six dollars on either side of an exact fit", () => {
+  const drafts = original.drafts.map((draft, i) => ({
+    ...draft, revision: "A3", amountCents: i === 0 ? 190000 : 110000,
+  }));
+  const replay = (acceptedBps: number) => review({
+    ...original, drafts,
+    revisions: original.revisions.map(r => r.id === "A3" ? { ...r, acceptedBps } : r),
+  });
+  expect(replay(3499)).toMatchObject({ reason: "commitment-excess", overcommittedCents: 600, availableCents: 0 });
+  expect(replay(3500)).toMatchObject({ reason: "within-limit", overcommittedCents: 0, availableCents: 0 });
+  expect(replay(3501)).toMatchObject({ reason: "within-limit", overcommittedCents: 0, availableCents: 600 });
+  expect(replay(2999)).toMatchObject({ reason: "issued-excess", overcommittedCents: 300600, availableCents: 0 });
+});

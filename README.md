@@ -27,7 +27,9 @@ Follow [local setup](docs/engineering/development.md#local-setup) to configure s
 
 Start Next.js with `npm run dev -- -p 3005` and open [the local sign-in page](http://localhost:3005/login). The home route sends signed-out visitors to the simulation. For a containerized environment see the [full stack](docs/engineering/deploy.md#docker-compose-full-stack), [database image](docker/postgres/README.md) and [production checklist](docs/engineering/deploy.md#production-checklist).
 
-On the [dashboard](src/app/dashboard/workflows.tsx), managers see pending time and expense counts. Consultants get links to submit their work. Use the [week selector](src/components/layout/week-navigation.tsx) to compare the same week across time and utilization. Open a project from the budget table to inspect its team, milestones and margin. Admins can [preview a draft](src/components/billing/invoice-generate-form.tsx) against issued invoices and open reservations. The writer rechecks the balance when saving. Client approval still requires manual confirmation. [Role and navigation tests](tests/e2e/workflows.spec.ts) cover these paths.
+On the [dashboard](src/app/dashboard/workflows.tsx), expand **Workflow guide and feature limits** to find project setup, staffing and billing. Managers see pending approval counts and links to the time and expense queues. Consultants get personal submission links. The guide distinguishes connected accounting tools from the read-only approval simulation, which uses fictional orders.
+
+Use the [week selector](src/components/layout/week-navigation.tsx) to compare the same week across time and utilization. Open a project from the budget table to inspect its team, milestones and margin. Admins can [preview a draft](src/components/billing/invoice-generate-form.tsx) against issued invoices and open reservations. The writer rechecks the balance when saving. Client approval still requires manual confirmation. [Role and navigation tests](tests/e2e/workflows.spec.ts) cover these paths.
 
 ## Architecture
 
@@ -55,8 +57,19 @@ On the [dashboard](src/app/dashboard/workflows.tsx), managers see pending time a
 | Fixed fee and retainer | [Contract calculation](lib/billing/contract-billing.ts) handles amounts and progress. The writer locks the project and counts draft reservations. | [Progress and limits](tests/contract-billing.test.ts), [concurrent reservations and model changes](tests/integration/contract-reservations.ts). |
 | Milestone billing | [Schedule and reorder](lib/milestones/service.ts), [contract total](lib/milestones/validation.ts) and [ready-state check](lib/billing/milestone-billing.ts) | [Schedule limits](tests/milestones-validation.test.ts) and [eligibility](tests/milestone-billing.test.ts). Only ready milestones can be drafted. |
 | Invoice lifecycle | [Ledger and source transitions](lib/billing/realization.ts), [invoice detail](src/app/invoices/%5Bid%5D/page.tsx), [print view](src/app/invoices/%5Bid%5D/print/page.tsx) and [PDF](lib/billing/invoice-pdf.ts) | [Ledger tests](tests/contract-billing.test.ts) and [PDF test](tests/invoice-pdf.test.ts). A draft reserves capacity. Issue consumes the source work. Voiding a draft releases it. |
-| Posting and journals | [Line rounding](lib/billing/posting.ts), [chart of accounts](lib/settings/accounting.ts), [reconciliation](lib/billing/journal-postings.ts) and [single or batch CSV formats](lib/billing/accounting-export.ts) | [Posted cents](tests/invoice-posting.test.ts), [signed balance](tests/journal-balance.test.ts) and [formats](tests/accounting-export.test.ts). A header mismatch blocks export. |
+| Posting and journals | [Line rounding](lib/billing/posting.ts), [chart of accounts](lib/settings/accounting.ts), [reconciliation](lib/billing/journal-postings.ts) and [single or batch CSV formats](lib/billing/accounting-export.ts) | [Posted cents](tests/invoice-posting.test.ts), [signed balance](tests/journal-balance.test.ts) and [formats](tests/accounting-export.test.ts). A header mismatch blocks journal output. |
 | Xero and QuickBooks | [Xero manual journals](lib/accounting/xero/push-invoice.ts), [QuickBooks journal entries](lib/accounting/quickbooks/push-invoice.ts), [OAuth routes](src/app/api/integrations/) and [connection storage](lib/accounting/connections.ts) | [Xero mapping](tests/milestones-validation.test.ts), [QuickBooks mapping](tests/quickbooks-journals.test.ts), [signed state](tests/oauth-state.test.ts) and [refresh](tests/accounting-connections.test.ts). These checks do not confirm external posting. |
+
+### Invoice actions and exports
+
+In [invoice detail](src/app/invoices/%5Bid%5D/page.tsx), admins follow **Draft → Mark Sent → Mark Paid**. Mark Sent consumes the reserved work. Mark Paid records payment without counting the invoice again. Before issue, **Void draft** deletes the draft and releases its reservations. These [local state changes](lib/billing/service.ts) do not email a client, collect funds or post to a provider.
+
+| Where | Who | Available outputs |
+| --- | --- | --- |
+| [Invoices list](src/app/invoices/page.tsx) | Admins | **Journal CSV**, **Xero CSV** and **QuickBooks CSV** for the batch of sent and paid invoices. The batch excludes every `DRAFT`. |
+| [One invoice](src/app/invoices/%5Bid%5D/page.tsx) | Signed-in users with access to that organization’s invoice | **Export Lines CSV**, [Download PDF](src/app/api/invoices/%5Bid%5D/pdf/route.ts), [Preview Invoice for printing](src/app/invoices/%5Bid%5D/print/page.tsx) and all three journal CSV formats when balanced. This includes drafts. |
+
+If posted lines disagree with the subtotal, [reconciliation](tests/journal-balance.test.ts) suppresses all three journal formats for the affected invoice or the entire batch. The detail page also hides provider pushes and shows an error. Lines, PDF and print remain available for investigation.
 
 [Provider setup](docs/engineering/deploy.md#optional-accounting-integrations) is optional. Admins connect, disconnect and push journals. Production token exchange and refresh require a stable [encryption key](lib/crypto/token-vault.ts). Keep credentials out of demo environments. A saved provider ID blocks repeat pushes. Reconcile an interrupted request with the provider before retrying.
 

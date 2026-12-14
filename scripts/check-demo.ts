@@ -21,6 +21,7 @@ async function checkDemo() {
       await expect(page.locator(".rp-timing")).toContainText("$6,000 left");
       const client = page.getByRole("region", { name: "Client perspective" });
       await expect(button("−1 bp")).toBeHidden();
+      await expect(page.locator("#practice")).toBeHidden();
       await button("Send both drafts").click();
       await expect(client).toContainText("Client disputes $7,000");
       await expect(page.locator(".rp-timing")).toContainText("$3,000 over");
@@ -72,6 +73,12 @@ async function checkDemo() {
         await expect(source).toHaveAttribute("target", "_blank");
         await expect(source).toHaveAttribute("rel", "noopener noreferrer");
       }
+      const explorer = page.getByRole("region", { name: "Explore the application" });
+      await explorer.getByRole("combobox").selectOption({ label: "Project profitability" });
+      await expect(explorer).toContainText("$5,000 margin");
+      await explorer.getByRole("button", { name: "Milestones", exact: true }).click();
+      await expect(explorer).toContainText("$3,500 margin");
+      await expect(page.getByTestId("technical-evidence")).toContainText("$6.00 over");
       await button("+1 bp").click();
       await expect(trace).toContainText("within-limit");
       await expect(trace).toContainText("overcommittedCents = 0");

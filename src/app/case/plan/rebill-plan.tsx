@@ -23,9 +23,9 @@ const [prior] = reviewRegister({ currency: "USD", orders: [
 ] });
 const headroom = row.acceptedCents - row.netIssuedCents;
 const outcomes = [
-  { label: "Keep both", amounts: original },
-  { label: "Defer all", amounts: [0, 0] },
-  { label: "Split " + usd(headroom), amounts: [180000, 120000] },
+  { label: "Send both drafts", reason: "Keep the automatic run. Reconcile changes afterward.", amounts: original },
+  { label: "Hold both drafts", reason: "Skip this order until both teams can review it next cycle.", amounts: [0, 0] },
+  { label: "Review together", reason: "Bring both leads into Finance before the bills go out.", amounts: [180000, 120000] },
 ];
 
 // Simulated responses to the scope inquiry, separate from client acceptance and the ledger.
@@ -45,6 +45,29 @@ function scopeDelta(amount: number, index: number) {
 // Use the same signed order and copied reference as the single-draft exercise.
 const buyerReference = "PO-481";
 const copiedReference = "PO-418";
+
+function ClientView({ plan, scopeChecked }: { plan: Plan; scopeChecked: boolean }) {
+  const excess = plan.lines.reduce((sum, line, i) => sum + Math.max(0, line.proposedCents - confirmed[i].cents), 0);
+  const separate = plan.lines.every(line => line.proposedCents === line.amountCents);
+  if (separate) return <>
+    <h2>Client disputes {usd(plan.overCents)}</h2>
+    <blockquote>“Your two bills add up to {usd(plan.proposedCents)}. We cleared {usd(headroom)}. Can you send a correction?”</blockquote>
+    <p>The bill is {usd(plan.overCents)} over the revised approval. The client catches the error and Finance must reopen the work with both leads.</p>
+  </>;
+  if (!plan.proposedCents) return <>
+    <h2>{usd(headroom)} waits another cycle</h2>
+    <blockquote>“We haven’t received a bill. Are you still planning to charge us for the work we approved?”</blockquote>
+    <p>No disputed charge. All {usd(headroom)} of accepted work would miss Friday’s bill.</p>
+  </>;
+  return <>
+    <h2>{usd(plan.proposedCents)} under review</h2>
+    <blockquote>“Please show the drawings and the receiving plan separately on our order.”</blockquote>
+    <p>{plan.overCents ? "Finance catches " + usd(plan.overCents) + " above the client’s limit before sending."
+      : !scopeChecked ? "The shared worksheet checks both drafts against one limit. Ask the leads which work the client accepted."
+      : excess ? "The shared worksheet reveals " + usd(excess) + " assigned to work the client has yet to approve."
+      : "Both amounts are supported. Check the signed order before asking Finance to issue the bill."}</p>
+  </>;
+}
 
 function ReferenceCheck({ plan }: { plan: Plan }) {
   const [reference, setReference] = useState<string | null>(null);
@@ -68,6 +91,9 @@ function ReferenceCheck({ plan }: { plan: Plan }) {
       {reviewed && matches && <p><strong>Finance handoff · {reference}</strong> · WD-14 / A3.
         Replace the original drafts with {plan.lines.map(line => line.owner + " " + usd(line.proposedCents)).join(" and ")}.
         Defer {usd(plan.deferredCents)}. Finance must authorize any issue. No invoices or messages were sent.</p>}
+      {reviewed && matches && <p><strong>What the client would see</strong> · {buyerReference} · {plan.lines.map((line, i) =>
+        line.proposedCents ? confirmed[i].work + " " + usd(line.proposedCents) : null).filter(Boolean).join(" + ")}.
+        New charges {usd(plan.proposedCents)}. {usd(plan.unusedCents)} of accepted work left for another cycle.</p>}
     </div>
     {matches && !reviewed && <button className="rp-primary" onClick={() => setReviewed(true)}>Preview Finance handoff</button>}
   </section>;
@@ -94,6 +120,7 @@ function ReviewTiming({ capacity, amounts }: { capacity: number; amounts: number
 // A single dollar of spare capacity on Jo’s work cannot substantiate a dollar
 // of unconfirmed work on Sam’s. Compare the two directions before netting.
 function ControllerReview({ plan }: { plan: Plan }) {
+  const [sheet, setSheet] = useState<"total" | "work" | null>(null);
   const rows = [
     { name: "Bill both drafts", amounts: original },
     { name: "Bill nothing", amounts: [0, 0] },
@@ -113,8 +140,18 @@ function ControllerReview({ plan }: { plan: Plan }) {
         </tr>;
       })}</tbody>
     </table>
-    <p><strong>Should the controller change Friday close?</strong> Replay the same corrections with the usual spreadsheet and with a joint review before billing.
-      Compare disputed charges, accepted work delayed and minutes to agree. Keep the spreadsheet if it catches the same issues with less effort.</p>
+    <h3>Would your current spreadsheet be enough?</h3>
+    <p>Suppose Jo bills $1,800 and Sam bills $1,200 again next Friday. What does your team check before sending?</p>
+    <div className="rp-options">
+      <button aria-pressed={sheet === "total"} onClick={() => setSheet("total")}>Combined total only</button>
+      <button aria-pressed={sheet === "work"} onClick={() => setSheet("work")}>Total, work and order</button>
+    </div>
+    <div aria-live="polite">
+      {sheet === "total" && <p><strong>The $100 error gets through.</strong> Put both leads in the review before billing.
+        Compare a revised worksheet with this shared register on the same corrected orders. Count disputed amounts, accepted work delayed and time to agree.</p>}
+      {sheet === "work" && <p><strong>Your team can already catch the $100 error.</strong> Keep the spreadsheet if it also
+        catches new approvals across projects with less effort. Include time spent assembling the records.</p>}
+    </div>
     <a href="https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/psa.md" target="_blank" rel="noopener noreferrer">SafetyMP · Why two project leads need one view of the client’s approval ↗</a>
   </section>;
 }
@@ -173,9 +210,8 @@ export function RebillPlan({ queueHref, split }: { queueHref: string; split?: st
   const [scopeChecked, setScopeChecked] = useState(false);
   const [testing, setTesting] = useState(!split);
   const plan = preview(amounts);
-  const approval = revised ? row : prior;
-  const gap = revised ? plan.unusedCents - plan.overCents : prior.availableCents - prior.overcommittedCents;
-  const capacity = approval.acceptedCents - approval.netIssuedCents;
+  const gap = plan.unusedCents - plan.overCents;
+  const capacity = headroom;
   const over = gap < 0;
   const mismatch = scopeChecked && plan.lines.find((line, i) => line.proposedCents > confirmed[i].cents);
   const outcome = over ? usd(-gap) + " over" : mismatch ? "Scope mismatch"
@@ -185,84 +221,132 @@ export function RebillPlan({ queueHref, split }: { queueHref: string; split?: st
     setTesting(reservations);
     setAmounts(next);
   }
+  function focusOnPhone(id: string) {
+    if (window.matchMedia("(max-width: 790px)").matches) {
+      requestAnimationFrame(() => document.getElementById(id)?.focus());
+    }
+  }
   function reset() {
     setRevised(false);
     setScopeChecked(false);
     change(original, true);
+    focusOnPhone("rp-choice");
   }
 
   return <main className="rp" id="worksheet">
     <WorksheetNav href={revised ? withSplit(queueHref, amounts) : queueHref} />
     <header data-case-opening="psa">
-      <p className="rp-kicker">Warehouse redesign &nbsp; / &nbsp; WD-14 &nbsp; / &nbsp; Simulation</p>
-      <h1>Two teams want to bill {usd(row.reservedCents)}.</h1>
-      <p>Jo and Sam draft separately against one client approval. You’re the project accountant.
-        {revised ? <> The client cut sign-off from <s>50%</s> to <ins>35%</ins> of {usd(row.contractCents)}.
-          With {usd(row.netIssuedCents)} already billed, <strong>only {usd(headroom)} remains.</strong></>
-          : <> If Finance first compares their requests after billing, the client may have to challenge the bill. <strong>Check them together before Friday’s invoices go out.</strong></>}</p>
+      <p className="rp-kicker">Warehouse redesign · Fictional case</p>
+      <h1>Who catches a bad bill first?</h1>
+      <p>You run Finance at a consulting firm. Jo wants to bill {usd(original[0])} for drawings and Sam wants {usd(original[1])} for a receiving plan.
+        They bill separately against one approval. Their invoices go out automatically at 11:00.</p>
     </header>
-    <div className="rp-desk">
-      <section className="rp-edit" aria-labelledby="rp-requests">
-        <h2 id="rp-requests">{revised ? "Revise the requests" : "Friday’s billing run"}</h2>
-        {revised && <div role="group" aria-label="Compare billing plans" className="rp-options">
+    <div className="rp-call">
+      <strong>10:00 · Client</strong>
+      {revised ? <span>“We’ve approved {usd(row.acceptedCents)} so far. You’ve already billed {usd(row.netIssuedCents)}.
+        That leaves <b>{usd(headroom)} for both teams combined.</b>”</span>
+        : <span>“We need to change the amount we approved for the warehouse. Can you still update our bill?”</span>}
+    </div>
+    <div className="rp-desk rp-decision">
+      <section className="rp-edit" aria-labelledby="rp-choice">
+        <h2 id="rp-choice" tabIndex={-1}>How will you handle the call?</h2>
+        <div role="group" aria-label="Compare billing plans" className="rp-routes">
           {outcomes.map(option => <button key={option.label}
-            aria-pressed={option.amounts.every((amount, i) => amount === amounts[i])}
-            onClick={() => change(option.amounts)}>{option.label}</button>)}
-        </div>}
-        <a className="rp-live" href="#rp-tally" data-over={over || Boolean(mismatch)}>{outcome} · See Finance check ↓</a>
-        {plan.lines.map((line, i) => <div className="rp-line" key={line.id}>
-          <span><b>{line.owner} <small>· Project lead</small></b><strong>{usd(line.proposedCents)}</strong></span>
-          {revised && <input type="range" min="0" max={line.amountCents} step="10000" value={line.proposedCents}
-            aria-label={line.owner + " proposal"} aria-valuetext={usd(line.proposedCents)}
-            onChange={event => change(amounts.map((x, index) => index === i ? Number(event.target.value) : x))} />}
-          <span><small>{line.id} · {usd(line.amountCents)} requested</small>
-            {revised ? <button className="rp-toggle"
-              onClick={() => change(amounts.map((x, index) => index === i ? (x ? 0 : line.amountCents) : x),
-                amounts.every((x, index) => index === i || !x || x === original[index]))}>
-              {line.proposedCents ? "Remove" : "Restore"} {line.id}
-            </button> : <small>Based on {line.revision}</small>}</span>
-          {scopeChecked && <span className={line.proposedCents > confirmed[i].cents ? "rp-flag" : "rp-scope"}>
-            {scopeDelta(line.proposedCents, i)}
-          </span>}
-        </div>)}
-        {revised ? <p className="rp-note">Holding a draft keeps its reservation. Remove one in preview to see what’s still committed, or move the sliders to negotiate a replacement.</p> :
-          <button className="rp-primary" onClick={() => setRevised(true)}>Read the client correction →</button>}
-      </section>
-      <section className="rp-ledger" aria-labelledby="rp-tally" data-over={over || Boolean(mismatch)}>
-        <div className="rp-kicker" id="rp-tally">Finance check · {approval.currentRevision} · {revised ? "10:00" : "08:00"} UTC</div>
-        <div role="status" aria-atomic="true">
-          <h2>{outcome}</h2>
-          <p>{!revised ? "The client accepted 50% of the $60,000 contract. Both drafts fit. A new message just arrived from the client."
-            : over ? "Hold both drafts. Jo and Sam must defer " + usd(-gap) + " more between them."
-            : mismatch ? "The total fits, but " + mismatch.owner + " exceeds the confirmed scope. Revise that amount before handoff."
-            : gap ? "Finance could still propose " + usd(gap) + " of accepted work in this cycle."
-            : scopeChecked ? "Both leads confirm the work. Finance can compare the replacement with the signed purchase order."
-              : "The total fits the client limit. Check each lead’s scope in the Finance memo before redrafting."}</p>
+            aria-pressed={revised && option.amounts.every((amount, i) => amount === amounts[i])}
+            onClick={() => {
+              setRevised(true);
+              setScopeChecked(false);
+              change(option.amounts, option.amounts === original);
+              focusOnPhone("rp-reply");
+            }}><strong>{option.label}</strong><span>{option.reason}</span></button>)}
         </div>
-        <figure>
-          <figcaption>{testing ? "Open drafts in preview" : "Proposed drafts"} <strong>{usd(plan.proposedCents)}</strong></figcaption>
-          <div className="rp-capacity" aria-hidden="true">
-            <div style={{width: width(Math.min(plan.proposedCents, capacity))}} />
-            <div style={{width: width(Math.max(0, -gap))}} />
-            <span className={revised ? "" : "rp-end"} style={{left: width(capacity)}}>{usd(capacity)} limit</span>
+      </section>
+      <section id="rp-reply" className="rp-ledger rp-reply" aria-label="Client perspective" tabIndex={-1}>
+        <div className="rp-kicker">{revised ? "11:00 · Simulated client response" : "08:00 · Before the call"}</div>
+        {!revised ? <>
+          <div role="status">
+            <h2>{usd(prior.availableCents)} left</h2>
+            <p>At 08:00, both drafts would fit with <strong>{usd(prior.availableCents)} left after billing both teams.</strong> The client can still change that approval.</p>
           </div>
-        </figure>
-        <dl>
-          <div><dt>Already billed · I-041</dt><dd>{usd(row.netIssuedCents)}</dd></div>
-          <div><dt>With {testing ? "open" : "proposed"} drafts</dt><dd>{usd(plan.totalCents)}</dd></div>
-          <div><dt>Client sign-off · {approval.currentRevision}</dt><dd>{usd(approval.acceptedCents)}</dd></div>
-        </dl>
-        {revised && <div className="rp-actions">
-          <button className="rp-toggle" onClick={reset}>Reset to A2</button>
-          <a href="#finance">{over ? "Check the hold" : "Review Finance memo"} ↓</a>
-        </div>}
-        <ReviewTiming capacity={capacity} amounts={amounts} />
+          <dl>
+            <div><dt>Approved this morning</dt><dd>{usd(prior.acceptedCents)}</dd></div>
+            <div><dt>Already billed</dt><dd>−{usd(prior.netIssuedCents)}</dd></div>
+            <div><dt>Jo and Sam’s drafts</dt><dd>−{usd(prior.reservedCents)}</dd></div>
+          </dl>
+          <ReviewTiming capacity={prior.acceptedCents - prior.netIssuedCents} amounts={amounts} />
+        </> : <>
+          <div aria-live="polite"><ClientView plan={plan} scopeChecked={scopeChecked} /></div>
+          <a className="rp-next" href={over || !plan.proposedCents ? "#rp-requests" : "#finance"}>
+            {over || !plan.proposedCents ? "Rework the two drafts" : "Check the work with both leads"} ↓
+          </a>
+          <div className="rp-actions">
+            <a href="#rp-choice">Try another choice ↑</a>
+            <button className="rp-toggle" onClick={reset}>Replay the morning</button>
+          </div>
+        </>}
       </section>
     </div>
-    <div id="finance">
-      {revised && <FinanceMemo key={amounts.join("-")} plan={plan} scopeChecked={scopeChecked}
-        onCheck={() => setScopeChecked(true)} onMatch={() => change(confirmed.map(item => item.cents))} />}
-    </div>
+    {revised && <>
+      <div className="rp-desk">
+        <section className="rp-edit" aria-labelledby="rp-requests">
+          <div className="rp-kicker">WD-14 · Replacement preview</div>
+          <h2 id="rp-requests">Revise the requests</h2>
+          {outcomes[2].amounts.every((amount, index) => amount === amounts[index]) &&
+            <p className="rp-note">The first proposal divides {usd(headroom)} in the same proportions as the two original requests.</p>}
+          <a className="rp-live" href="#rp-tally" data-over={over || Boolean(mismatch)}>{outcome} · See Finance check ↓</a>
+          {plan.lines.map((line, i) => <div className="rp-line" key={line.id}>
+            <span><b>{line.owner} <small>· Project lead</small></b><strong>{usd(line.proposedCents)}</strong></span>
+            <input type="range" min="0" max={line.amountCents} step="10000" value={line.proposedCents}
+              aria-label={line.owner + " proposal"} aria-valuetext={usd(line.proposedCents)}
+              onChange={event => change(amounts.map((x, index) => index === i ? Number(event.target.value) : x))} />
+            <span><small>{line.id} · {usd(line.amountCents)} requested</small>
+              <button className="rp-toggle"
+                onClick={() => change(amounts.map((x, index) => index === i ? (x ? 0 : line.amountCents) : x),
+                  amounts.every((x, index) => index === i || !x || x === original[index]))}>
+                {line.proposedCents ? "Remove" : "Restore"} {line.id}
+              </button></span>
+            {scopeChecked && <span className={line.proposedCents > confirmed[i].cents ? "rp-flag" : "rp-scope"}>
+              {scopeDelta(line.proposedCents, i)}
+            </span>}
+          </div>)}
+          <p className="rp-note">Move the sliders to negotiate a replacement. Holding an original draft keeps its amount reserved until Finance changes it.</p>
+        </section>
+        <section className="rp-ledger" aria-labelledby="rp-tally" data-over={over || Boolean(mismatch)}>
+          <div className="rp-kicker" id="rp-tally">Finance check · {row.currentRevision} · 10:00 UTC</div>
+          <div role="status" aria-atomic="true">
+            <h2>{outcome}</h2>
+            <p>{over ? "Hold both drafts. Jo and Sam must defer " + usd(-gap) + " more between them."
+              : mismatch ? "The total fits, but " + mismatch.owner + " exceeds the confirmed scope. Revise that amount before handoff."
+              : gap ? "Finance could still propose " + usd(gap) + " of accepted work in this cycle."
+              : scopeChecked ? "Both leads confirm the work. Finance can compare the replacement with the signed purchase order."
+                : "The total fits the client limit. Check each lead’s scope in the Finance memo before redrafting."}</p>
+          </div>
+          <figure>
+            <figcaption>{testing ? "Open drafts in preview" : "Proposed drafts"} <strong>{usd(plan.proposedCents)}</strong></figcaption>
+            <div className="rp-capacity" aria-hidden="true">
+              <div style={{width: width(Math.min(plan.proposedCents, capacity))}} />
+              <div style={{width: width(Math.max(0, -gap))}} />
+              <span style={{left: width(capacity)}}>{usd(capacity)} limit</span>
+            </div>
+          </figure>
+          <dl>
+            <div><dt>Already billed · I-041</dt><dd>{usd(row.netIssuedCents)}</dd></div>
+            <div><dt>With {testing ? "open" : "proposed"} drafts</dt><dd>{usd(plan.totalCents)}</dd></div>
+            <div><dt>Client sign-off · {row.currentRevision}</dt><dd>{usd(row.acceptedCents)}</dd></div>
+          </dl>
+          <p className="rp-note">The client changed approval from 50% to 35% of the {usd(row.contractCents)} contract.</p>
+          <div className="rp-actions">
+            <a href="#rp-choice">Change your decision ↑</a>
+            <a href="#finance">{over ? "Check the hold" : "Review Finance memo"} ↓</a>
+          </div>
+          <ReviewTiming capacity={capacity} amounts={amounts} />
+        </section>
+      </div>
+      <div id="finance">
+        <FinanceMemo key={String(scopeChecked) + amounts.join("-")} plan={plan} scopeChecked={scopeChecked}
+          onCheck={() => setScopeChecked(true)} onMatch={() => change(confirmed.map(item => item.cents))} />
+      </div>
+    </>}
     <TechnicalCheck key={String(revised) + amounts.join("-")} revised={revised} amounts={amounts} />
     <footer>
       <span>Professional Service Automation · Fictional USD figures. No invoices change.</span>

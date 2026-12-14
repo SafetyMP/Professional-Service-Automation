@@ -18,11 +18,11 @@ export function TechnicalCheck({ revised, amounts }: { revised: boolean; amounts
     drafts: warehouse.drafts.map((d, i) => ({ ...d, revision: current.id, amountCents: amounts[i] }))
       .filter(d => d.amountCents > 0),
   }] });
-  return <section className="rp-memo rp-technical" aria-labelledby="technical-title">
-    <div className="rp-kicker">Technical · Register calculation</div>
-    <h2 id="technical-title">Test the approval boundary</h2>
-    <p>Replay the current amounts as replacement drafts under {current.id}. Move the approval by one basis point
-      (0.01%) to see where the plan stops fitting. This test leaves the worksheet unchanged.</p>
+  return <details id="technical-title" className="rp-memo rp-technical">
+    <summary>Technical · Register calculation</summary>
+    <h2>Test the approval boundary</h2>
+    <p>{revised ? "After the client call." : "Before the call, at 08:00."} Replay the current amounts as replacement drafts under {current.id}. Move the approval by one basis point
+      (0.01 percentage points) to see where the plan stops fitting. This test leaves the worksheet unchanged.</p>
     <div className="rp-lines">
       <div>
         <label htmlFor="basis"><strong>Approval in basis points</strong> · {bps} ({(bps / 100).toFixed(2)}%)</label>
@@ -41,6 +41,9 @@ export function TechnicalCheck({ revised, amounts }: { revised: boolean; amounts
       </div>
     </div>
     <p>Only positive draft amounts enter this test. The register rounds the accepted share to cents. It cannot verify delivery or payment.</p>
-    <a href="#worksheet" onClick={() => setBps(current.acceptedBps)}>Restore approval and return to the plan ↑</a>
-  </section>;
+    <a href="#worksheet" onClick={event => {
+      setBps(current.acceptedBps);
+      event.currentTarget.closest("details")?.removeAttribute("open");
+    }}>Restore approval and return to the plan ↑</a>
+  </details>;
 }

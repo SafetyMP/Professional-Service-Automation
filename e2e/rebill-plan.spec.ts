@@ -8,8 +8,11 @@ for (const width of [390, 1280]) {
     const status = page.locator(".rp-ledger").getByRole("status");
     const memo = page.getByRole("region", { name: "Finance memo" });
     const button = (name: string) => page.getByRole("button", { name });
-    await expect(status).toContainText("$2,000 available");
-    await button("Read the client correction").click();
+    await expect(status).toContainText("$2,000 left after billing both teams");
+    const client = page.getByRole("region", { name: "Client perspective" });
+    await expect(button("−1 bp")).toBeHidden();
+    await button("Send both drafts").click();
+    await expect(client).toContainText("Client disputes $7,000");
     await expect(status).toContainText("$7,000 over");
     await button("Remove D-042").click();
     await expect(status).toContainText("$1,000 over");
@@ -17,9 +20,9 @@ for (const width of [390, 1280]) {
     await expect(status).toContainText("$3,000 available");
     await button("Restore D-042").click();
     await button("Restore D-043").click();
-    await page.getByRole("button", { name: "Defer all" }).press("Enter");
+    await page.getByRole("button", { name: "Hold both drafts" }).press("Enter");
     await expect(status).toContainText("$3,000 unused");
-    await page.getByRole("button", { name: "Split $3,000" }).click();
+    await page.getByRole("button", { name: "Review together" }).click();
     await expect(status).toContainText("Total fits");
     await page.getByRole("slider", { name: "Jo Park proposal" }).press("ArrowRight");
     await expect(status).toContainText("$100 over");
@@ -39,6 +42,12 @@ for (const width of [390, 1280]) {
     await button("Use signed order").click();
     await button("Preview Finance handoff").click();
     await expect(memo).toContainText("Finance handoff · PO-481");
+    await expect(memo).toContainText("Layout drawings $1,900 + Receiving plan $1,100");
+    await button("Combined total only").click();
+    await expect(memo).toContainText("The $100 error gets through");
+    await button("Total, work and order").click();
+    await expect(memo).toContainText("already catch the $100 error");
+    await page.getByRole("link", { name: "Technical", exact: true }).click();
     await button("−1 bp").click();
     await expect(page.getByTestId("technical-evidence")).toContainText("$6.00 over");
     await page.getByRole("link", { name: /Restore approval/ }).click();

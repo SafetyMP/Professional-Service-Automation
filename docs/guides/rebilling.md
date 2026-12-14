@@ -2,19 +2,21 @@
 
 [Friday close demo](https://safetymp.github.io/Professional-Service-Automation/) · [Guide index](../README.md)
 
-At 08:00 the client’s 50% approval covers $30,000 on a $60,000 contract. With $28,000 already issued or reserved, $2,000 remains. Select **Read the client correction** to apply the new 35% sign-off at 10:00. The new $21,000 ceiling covers $18,000 already issued and leaves $3,000. Jo and Sam each drafted against an earlier approval. Remove D-042 in preview. Even after releasing $6,000, the smaller draft still puts the project $1,000 over. Remove D-043 as well to see the $3,000 of available capacity. Restore both drafts and compare replacements.
+At 08:00 the client’s 50% approval covers $30,000 on a $60,000 contract. With $28,000 already issued or reserved, $2,000 remains. At 10:00 the client calls. Choose how Finance should respond before the automatic 11:00 billing run. Each choice replays the same correction to 35% and shows the client’s perspective. The new $21,000 ceiling covers $18,000 already issued and leaves $3,000. Jo and Sam each drafted against an earlier approval.
+
+Try **Send both drafts**. The simulated client disputes $7,000. Remove D-042 in preview. Even after releasing $6,000, the smaller draft still puts the project $1,000 over. Remove D-043 as well to see the $3,000 of available capacity. Restore both drafts and compare replacements.
 
 | Choice | New drafts | With issued invoices | Consequence |
 | --- | ---: | ---: | --- |
-| Keep both | $10,000 | $28,000 | $7,000 above the corrected approval |
-| Defer all | $0 | $18,000 | $3,000 of possible billing left unused |
-| Split $3,000 | $1,800 + $1,200 | $21,000 | Fits exactly, subject to scope confirmation |
+| Send both drafts | $10,000 | $28,000 | $7,000 above the corrected approval |
+| Hold both drafts | $0 | $18,000 | $3,000 of possible billing left unused |
+| Review together | $1,800 + $1,200 | $21,000 | Fits exactly, subject to scope confirmation |
 
-Choose **Split $3,000** and open the **Finance memo** below the worksheet. Ask Jo and Sam about scope. In this simulation, the leads can substantiate $1,900 for the layout drawings and $1,100 for the receiving plan. The proportional split assigns Sam $100 too much despite fitting the overall limit.
+Choose **Review together** and open the **Finance memo** below the worksheet. Ask Jo and Sam about scope. In this simulation, the leads can substantiate $1,900 for the layout drawings and $1,100 for the receiving plan. The proportional split assigns Sam $100 too much despite fitting the overall limit.
 
-Move the sliders in $100 steps or choose **Match confirmed work**. Compare holding the original drafts with previewing replacements. Holding leaves the original $10,000 reserved. A replacement would bring commitments to $21,000. In the replacement preview, try copying the old draft reference PO-418. Finance flags the mismatch and holds the handoff. Choose the signed order PO-481 to inspect what Finance would receive. Original drafts stay intact throughout the simulation.
+Move the sliders in $100 steps or choose **Match confirmed work**. Compare holding the original drafts with previewing replacements. Holding leaves the original $10,000 reserved. A replacement would bring commitments to $21,000. In the replacement preview, try copying the old draft reference PO-418. Finance flags the mismatch and holds the handoff. Choose the signed order PO-481 to inspect what Finance would receive. The preview shows the two line items the client would see. Compare the checks in your own spreadsheet with the shared review. Original drafts stay intact throughout the simulation. A delay in billing is not a measured loss of revenue.
 
-Use **Technical** to change the acceptance in basis points. With the proposed $3,000 split, lowering acceptance from 3,500 to 3,499 basis points leaves a $6 excess. **Restore approval and return to the plan** preserves the Finance decision. **Reset to A2** restarts the exercise.
+Use **Technical** to change the acceptance in basis points. With the proposed $3,000 split, lowering acceptance from 3,500 to 3,499 basis points leaves a $6 excess. **Restore approval and return to the plan** preserves the Finance decision. **Replay the morning** restarts the exercise.
 
 ## Check a local file
 

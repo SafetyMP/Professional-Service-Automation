@@ -1,6 +1,6 @@
 # Professional Service Automation
 
-Two project leads prepare invoices separately against the same client approval. If Finance first compares their requests after billing, the client may be the one who catches a duplicate claim. Friday close lets both leads reconcile the bill with Finance before it goes out, while there’s still time to bill the work the client accepted.
+A client changes the amount it will accept one hour before two consulting teams send their bills. You run Finance. Can you keep a disputed charge off the client’s desk without making accepted work wait another cycle?
 
 **[Try Friday close](https://safetymp.github.io/Professional-Service-Automation/)** · [Documentation](docs/README.md) · [Set up the app](docs/engineering/development.md#local-setup)
 
@@ -8,11 +8,13 @@ Two project leads prepare invoices separately against the same client approval. 
 
 ## What can we bill this cycle?
 
-Two teams want to bill $10,000. Both drafts fit until the client calls. Read the correction, remove one reservation at a time, then negotiate a replacement. In the on-screen Finance memo, ask the project leads which work the client accepted. Compare holding the drafts with replacing them. The controller can see both unsupported charges and accepted work left out of the bill.
+Send both drafts and the client disputes $7,000. Hold them both and $3,000 of accepted work waits until next cycle. Choose **Review together** to try a different process. Friday close checks both drafts against one approval. The two project leads then find a $100 mistake that a check of the total alone would miss.
+
+Match the work to the signed order and see the bill the client would receive. Then compare this joint review with the checks your team already makes. A better spreadsheet may be enough.
 
 **Technical** lets you test a different sign-off against your plan. Restore the approval to resume the same decision. The figures are fictional and no invoices change.
 
-[![Friday close showing both teams’ requests and $2,000 available under the original approval.](docs/images/friday-close.png)](https://safetymp.github.io/Professional-Service-Automation/)
+[![Friday close asks Finance whether to bill, hold or bring both teams together before invoicing.](docs/images/friday-close.png)](https://safetymp.github.io/Professional-Service-Automation/)
 
 ## Quick start
 

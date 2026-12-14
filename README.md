@@ -1,6 +1,6 @@
 # Professional Service Automation
 
-Consulting firms can check competing billing requests against the same client approval before invoices leave Finance. The review accounts for issued invoices, pending and posted credits, open drafts and the sign-off each project lead used.
+Project leads confirm what a consulting client accepted. Finance checks both teams’ requests against that approval before sending the bill. This gives the firm a chance to resolve competing claims before a client disputes an invoice. The review accounts for issued invoices, pending and posted credits, open drafts and the sign-off each project lead used.
 
 **[Try Friday close](https://safetymp.github.io/Professional-Service-Automation/)** · [Documentation](docs/README.md) · [Set up the app](docs/engineering/development.md#local-setup)
 

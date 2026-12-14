@@ -39,6 +39,7 @@
 .rp-options button[aria-pressed=true] { background: var(--ink); color: white; border-color: var(--ink); }
 .rp-line { display: block; padding: 19px 0 15px; border-bottom: 1px solid var(--rule); }
 .rp-line b { font-size: 18px; }
+.rp-line b small { font-weight: 400; }
 .rp-line strong { font: bold 22px/1.5 var(--numbers); color: var(--brand); letter-spacing: -.025em; }
 .rp-line input { display: block; margin: 0 0 4px; width: 100%; height: 32px; accent-color: var(--brand); }
 .rp-line small { font-size: 14px; color: var(--slate); }
@@ -88,6 +89,8 @@
   .rp .rp-kicker { font-size: 11px; letter-spacing: .04em; }
   .rp h1 { font-size: clamp(32px,9vw,45px); }
   .rp-line { padding: 12px 0; }
+  .rp-line b { font-size: 16px; }
+  .rp-line strong { font-size: 18px; }
   .rp-line small, .rp-options button { font-size: 13px; }
   .rp-options { margin-top: 14px; }
   .rp .rp-note { font-size: 14px; margin-top: 12px; }

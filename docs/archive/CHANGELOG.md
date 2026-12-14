@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-13
+
+### Fixed
+
+- Keep all three order records in the Friday close worksheet. Open a bookmarked credit case directly or return to your proposed split after reviewing the original drafts.
+- Separate single-draft technical examples from the two-team decision and provide a direct return to Friday close.
+
 ## [0.6.0] - 2026-12-13
 
 ### Added

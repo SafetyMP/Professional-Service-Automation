@@ -8,5 +8,5 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
-npx vitest run tests/adversarial-deny.test.ts
+npm test -- tests/adversarial-deny.test.ts
 echo "adversarial: ok"

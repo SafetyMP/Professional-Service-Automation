@@ -1,5 +1,5 @@
 Synthetic project accounting cases. Open index.html in a browser.
-Queue source and build instructions: https://github.com/SafetyMP/Professional-Service-Automation/blob/main/docs/exception-queue.md
+Register and build instructions: https://github.com/SafetyMP/Professional-Service-Automation/blob/main/docs/guides/exception-queue.md
 friday.html preserves this earlier standalone exercise:
 Professional-Service-Automation review preview
 

@@ -114,3 +114,35 @@ export function reviewRegister(input: unknown): OrderReview[] {
   }).sort((a, b) => b.overcommittedCents - a.overcommittedCents ||
     b.supersededDrafts.length - a.supersededDrafts.length || a.id.localeCompare(b.id, "en"));
 }
+
+/** Propose reductions to every open draft on one order. Never mutate the register.
+ * The current sign-off is a planning assumption. Owners must still confirm scope.
+ */
+export function planRebill(input: unknown, orderId: string, revisionId: string,
+  allocations: readonly { id: string; amountCents: number }[]) {
+  const original = reviewRegister(input).find(row => row.id === orderId);
+  if (!original) throw new Error("Unknown order.");
+  if (original.currentRevision !== revisionId) throw new Error("Sign-off changed. Review the latest revision.");
+  const requested = new Map<string, number>();
+  for (const line of allocations) {
+    if (requested.has(line.id)) throw new Error("Duplicate draft in proposal.");
+    requested.set(line.id, line.amountCents);
+  }
+  if (requested.size !== original.drafts.length) throw new Error("Include every draft exactly once.");
+  const lines = original.drafts.map(draft => {
+    const amount = requested.get(draft.id);
+    if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0 || amount > draft.amountCents) {
+      throw new Error("Each draft needs a proposal between zero and its original amount in integer cents.");
+    }
+    return { ...draft, proposedCents: amount, deferredCents: draft.amountCents - amount };
+  });
+  const proposedCents = lines.reduce((sum, line) => sum + line.proposedCents, 0);
+  const deferredCents = original.reservedCents - proposedCents;
+  const totalCents = original.netIssuedCents + proposedCents;
+  return {
+    original, lines, proposedCents, deferredCents, totalCents,
+    overCents: Math.max(0, totalCents - original.acceptedCents),
+    unusedCents: Math.max(0, original.acceptedCents - totalCents),
+    requiresConfirmation: true,
+  };
+}

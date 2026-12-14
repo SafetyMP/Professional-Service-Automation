@@ -4,15 +4,15 @@ Thank you for your interest in contributing to Professional Service Automation (
 
 ## Before you start
 
-1. Read [`README.md`](README.md) for setup and environment variables.
-2. Skim [`AGENTS.md`](AGENTS.md) for the developer contract, module boundaries, and verification gate.
-3. Review [`specs/product/mvp-scope.md`](specs/product/mvp-scope.md) to see what is in scope for Phase 1 vs Phase 2.
+1. Read [`README.md`](../README.md) for setup and environment variables.
+2. Skim [`AGENTS.md`](../AGENTS.md) for the developer contract, module boundaries, and verification gate.
+3. Review [`specs/product/mvp-scope.md`](../specs/product/mvp-scope.md) to see what is in scope for Phase 1 vs Phase 2.
 
 ## Development setup
 
-Follow the [local setup guide](docs/development.md#local-setup) for the pinned toolchain, database roles, row-level policies and guarded demo seed. Use a disposable database. The separate `npm run db:seed` command resets data.
+Follow the [local setup guide](../docs/engineering/development.md#local-setup) for the pinned toolchain, database roles, row-level policies and guarded demo seed. Use a disposable database. The separate `npm run db:seed` command resets data.
 
-For a quick check without a database, follow the [billing example](README.md#quick-start).
+For a quick check without a database, follow the [billing example](../README.md#quick-start).
 
 ## Making changes
 
@@ -69,11 +69,11 @@ Reviewers block on P0/P1 issues:
 
 ## Reporting bugs
 
-Use the [bug report issue template](.github/ISSUE_TEMPLATE/bug_report.yml). Do **not** file public issues for security vulnerabilities — see [`SECURITY.md`](SECURITY.md).
+Use the [bug report issue template](ISSUE_TEMPLATE/bug_report.yml). Do **not** file public issues for security vulnerabilities — see [`SECURITY.md`](SECURITY.md).
 
 ## Feature requests
 
-Use the [feature request issue template](.github/ISSUE_TEMPLATE/feature_request.yml). Check the Phase 2 list in `specs/product/mvp-scope.md` before proposing net-new scope.
+Use the [feature request issue template](ISSUE_TEMPLATE/feature_request.yml). Check the Phase 2 list in `specs/product/mvp-scope.md` before proposing net-new scope.
 
 ## Code of conduct
 

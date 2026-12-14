@@ -1,6 +1,6 @@
 # Copilot / community agents
 
-This repository is a **consulting realization kernel**, not a generic time tracker. Start at [AGENTS.md](../AGENTS.md). Factory/site overlay: [docs/factory-overlay.md](../docs/factory-overlay.md). Positioning: [docs/DESIGN-PIVOT.md](../docs/DESIGN-PIVOT.md).
+This repository is a **consulting realization kernel**, not a generic time tracker. Start at [AGENTS.md](../AGENTS.md). Factory/site overlay: [docs/engineering/factory-overlay.md](../docs/engineering/factory-overlay.md). Positioning: [docs/archive/DESIGN-PIVOT.md](../docs/archive/DESIGN-PIVOT.md).
 
 ## Domain contracts
 

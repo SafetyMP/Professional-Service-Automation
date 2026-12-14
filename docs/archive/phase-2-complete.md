@@ -1,6 +1,6 @@
 # Phase 2 Complete (v0.5.0)
 
-> Historical release note. For current installation and accounting configuration, follow the [development guide](../development.md#local-setup) and [deployment guide](../deploy.md#optional-accounting-integrations).
+> Historical release note. For current installation and accounting configuration, follow the [development guide](../engineering/development.md#local-setup) and [deployment guide](../engineering/deploy.md#optional-accounting-integrations).
 
 Professional Services Automation Phase 2 is feature-complete for firm demos. The platform now supports contract-aware billing, full expense management, and accounting integrations alongside the Phase 1 PSA core.
 

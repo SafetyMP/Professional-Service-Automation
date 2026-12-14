@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Model replacement draft amounts against the latest acceptance in the Friday close demo and the local register tool.
+
 ### Security
 
 - Override transitive Dependabot CVEs: mysql2 3.24.3, hono 4.12.34, @hono/node-server 1.19.17, fast-uri 3.1.7, browserslist 4.28.9, brace-expansion 1.1.18 / 5.0.9.
@@ -122,7 +126,7 @@ Phase 2 complete — demo-ready for professional services firms.
 
 ### Added
 
-- Docker deployment: `Dockerfile`, `docker-compose.stack.yml`, and [`docs/deploy.md`](docs/deploy.md)
+- Docker deployment: `Dockerfile`, `docker-compose.stack.yml`, and [`docs/engineering/deploy.md`](../engineering/deploy.md)
 - README hero demo GIF and deploy quick-start section
 - Screenshots CI workflow (release, monthly schedule, manual dispatch)
 - GitHub Discussions with Q&A template
@@ -132,7 +136,7 @@ Phase 2 complete — demo-ready for professional services firms.
 
 ### Added
 
-- Development guide (`docs/development.md`) and README screenshots
+- Development guide (`docs/engineering/development.md`) and README screenshots
 - Playwright-based screenshot capture script (`npm run screenshots`)
 - OSS community files: contributing guide, code of conduct, changelog, and GitHub templates
 - Dependabot configuration for npm and GitHub Actions

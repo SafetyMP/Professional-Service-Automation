@@ -1,29 +1,21 @@
-# Professional Service Automation documentation
+# Project accounting guides
 
-[Project overview](../README.md) · [Friday billing review](../README.md#try-the-friday-billing-review) · [Run the CLI](../README.md#quick-start)
+[Project home](../README.md) · [Friday close demo](https://safetymp.github.io/Professional-Service-Automation/)
 
-## Choose a workflow
+## Choose a task
 
-| Goal | Guide |
+| I want to | Start here |
 | --- | --- |
-| Reconcile corrected sign-offs across multiple orders | [Public queue](https://safetymp.github.io/Professional-Service-Automation/) and [local import, comparison and demo build](exception-queue.md) |
-| Compare holding, issuing and voiding a draft | [Standalone case](https://safetymp.github.io/Professional-Service-Automation/friday.html) and [transaction trace](../README.md#from-signed-work-to-a-billing-transaction) |
-| Evaluate the review at month-end | [Pilot worksheet source](../src/app/case/pilot-worksheet.tsx) with illustrative costs |
-| Run a signed-in workspace | [Local development](development.md#local-setup) on port 3005 or [Compose demo](deploy.md#docker-compose-full-stack) on port 3000 |
-| Prepare a deployment | [Deployment checklist](deploy.md#production-checklist), [accounting credentials](deploy.md#optional-accounting-integrations) and [threat model](adr/0000-threat-model.md) |
+| Assess what a consulting team can bill | [Revise two requests and replay the proposal](guides/rebilling.md) |
+| Reconcile a client correction or posted credit | [Import a register and interpret exceptions](guides/exception-queue.md) |
+| Trace one draft from sign-off to issue or void | [Single-draft exercise](https://safetymp.github.io/Professional-Service-Automation/friday.html) · [Recorded transactions](https://safetymp.github.io/Professional-Service-Automation/?progress=50&treatment=issue&trial=voided#technical/selected) |
+| Try the full app | [Local setup](engineering/development.md#local-setup) · [Docker Compose](engineering/deploy.md#docker-compose-full-stack) |
+| Prepare a deployment | [Checklist](engineering/deploy.md#production-checklist) · [Accounting integrations](engineering/deploy.md#optional-accounting-integrations) · [Threat model](adr/0000-threat-model.md) |
 
-## Understand the calculations
+## Maintain the application
 
-- [Billing models](development.md#billing-models) describe how approved time, fixed fees, retainers and milestones produce invoice lines.
-- [Billing rules](../specs/domain/billing-rules.md) and [profitability rules](../specs/domain/profitability-rules.md) define the amounts each report uses.
-- [Verification](../formal/README.md) maps the billing rules to Lean proofs and runtime comparisons.
+- **Calculations** — [Billing](../specs/domain/billing-rules.md), [profitability](../specs/domain/profitability-rules.md) and [Lean checks](../formal/README.md).
+- **Code** — [Architecture](engineering/development.md#architecture-overview), [service boundaries](../AGENTS.md), [testing](engineering/development.md#testing) and [standalone build](guides/exception-queue.md#rebuild-the-public-exercise).
+- **Participation** — [Contribute](../.github/CONTRIBUTING.md), [conduct](../.github/CODE_OF_CONDUCT.md) and [security reporting](../.github/SECURITY.md).
 
-## Change the application
-
-Start with the [domain services](development.md#architecture-overview), [module contracts](../AGENTS.md) and [testing guide](development.md#testing). Cross-domain calls go through the public service files. Review the [contribution checklist](../CONTRIBUTING.md) before submitting a change.
-
-[CI](../.github/workflows/ci.yml) adds a database, build and browser checks. Separate workflows cover [code scanning](../.github/workflows/codeql.yml), [releases](../.github/workflows/release.yml) and [screenshots](../.github/workflows/screenshots.yml). See [security reporting](../SECURITY.md) for private disclosures.
-
-## Design and history
-
-[Product scope](../specs/product/mvp-scope.md) · [Design rationale](DESIGN-PIVOT.md) · [Phase 2 release note](history/phase-2-complete.md) · [Changelog](../CHANGELOG.md) · [Factory handoff](factory-overlay.md)
+[Change history](archive/CHANGELOG.md) · [Historical design](archive/DESIGN-PIVOT.md) · [Phase 2 notes](archive/phase-2-complete.md) · [Factory handoff](engineering/factory-overlay.md)

@@ -207,8 +207,8 @@ export function BillingQueue({ previousHref, initialOrder }: { previousHref: str
         <Review key={order.id} order={order} />
       </div>
       <footer>
-        <span>Run the review locally</span>
-        <a href={source + "docs/exception-queue.md"}>Import guide</a>
+        <a href={initialOrder === undefined ? "/case/plan" : "./index.html"}>Split the billing requests</a>
+        <a href={source + "docs/guides/exception-queue.md"}>Import guide</a>
         <a href={source + "src/app/case/queue/register.json"}>Example register</a>
         <a href={source + "lib/billing/review-register.ts"}>Calculation</a>
       </footer>

@@ -1,6 +1,6 @@
 # AGENTS.md — consulting realization kernel
 
-Community contract for contributors and coding agents. Factory/site overlay (corporate handoff, digest-bound gates) lives in [`docs/factory-overlay.md`](docs/factory-overlay.md). Product positioning: [`docs/DESIGN-PIVOT.md`](docs/DESIGN-PIVOT.md).
+Community contract for contributors and coding agents. Factory/site overlay (corporate handoff, digest-bound gates) lives in [`docs/engineering/factory-overlay.md`](docs/engineering/factory-overlay.md). Product positioning: [`docs/archive/DESIGN-PIVOT.md`](docs/archive/DESIGN-PIVOT.md).
 
 This repo is a **realization kernel**. Approved time becomes utilization, WIP dollars, a draft invoice, and project margin. There is no partner-equity model. Timesheets are an input — do not delete `lib/time`. Do not merge this tree with HR-ERP.
 

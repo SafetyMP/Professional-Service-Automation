@@ -2,16 +2,18 @@
 
 > Approved time becomes utilization, WIP dollars, a draft invoice, and project margin. There is no partner-equity model. Timesheets are an input to realization, not the product. Not Kimai.
 
-Community and Copilot agents: read AGENTS.md first. Factory overlay is docs/factory-overlay.md.
+Community and Copilot agents: read AGENTS.md first. Factory overlay is docs/engineering/factory-overlay.md.
 
 ## Docs
 
-- [Exception queue](docs/exception-queue.md) for the synthetic /case/queue and read-only local register import
-- [README.md](README.md): Friday billing investment case at /case, linked technical trial inspector at /case/technical, local quick start
+- [Friday close](docs/guides/rebilling.md) for the /case/plan proposal and read-only CLI
+
+- [Exception queue](docs/guides/exception-queue.md) for the synthetic /case/queue and read-only local register import
+- [README.md](README.md): Single-draft case at /case, linked technical trial inspector at /case/technical, local quick start
 - [AGENTS.md](AGENTS.md): community contract and domain map
-- [docs/DESIGN-PIVOT.md](docs/DESIGN-PIVOT.md): realization-kernel positioning
-- [docs/factory-overlay.md](docs/factory-overlay.md): site/factory handoff (not the community lead)
-- [docs/development.md](docs/development.md): architecture and local workflow
+- [docs/archive/DESIGN-PIVOT.md](docs/archive/DESIGN-PIVOT.md): realization-kernel positioning
+- [docs/engineering/factory-overlay.md](docs/engineering/factory-overlay.md): site/factory handoff (not the community lead)
+- [docs/engineering/development.md](docs/engineering/development.md): architecture and local workflow
 - [specs/domain/billing-rules.md](specs/domain/billing-rules.md)
 - [specs/domain/profitability-rules.md](specs/domain/profitability-rules.md)
 - [Copilot instructions](.github/copilot-instructions.md)

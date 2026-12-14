@@ -22,6 +22,7 @@ async function checkDemo() {
       const client = page.getByRole("region", { name: "Client perspective" });
       await expect(button("−1 bp")).toBeHidden();
       await expect(page.locator("#practice")).toBeHidden();
+      await expect(page.locator(".rp-week")).toBeHidden();
       await button("Send both drafts").click();
       await expect(client).toContainText("Client disputes $7,000");
       await expect(page.locator(".rp-timing")).toContainText("$3,000 over");
@@ -55,6 +56,16 @@ async function checkDemo() {
       await button("Total, work and order").click();
       await expect(memo).toContainText("already catch the $100 error");
       await page.getByRole("link", { name: "Technical", exact: true }).click();
+      const project = page.getByRole("region", { name: "Run a project week" });
+      await project.getByRole("button", { name: "Approve 8 h" }).press("Enter");
+      await expect(project).toContainText("32 / 40 h · 80%");
+      await project.getByRole("button", { name: "Draft $1,200" }).click();
+      await project.getByRole("button", { name: "Void draft" }).click();
+      await expect(project).toContainText("Hold released");
+      await project.getByRole("button", { name: "Fixed fee" }).click();
+      await project.getByRole("button", { name: "Draft $1,200" }).click();
+      await project.getByRole("slider", { name: /Client acceptance/ }).press("PageDown");
+      await expect(project).toContainText("Over approval$600");
       await button("−1 bp").click();
       await expect(page.getByTestId("technical-evidence")).toContainText("$6.00 over");
       const trace = page.getByRole("region", { name: "Trace the calculation" });

@@ -8,7 +8,7 @@
   --color-card-foreground: #0c1222;
 
   /* Brand — refined teal with finance trust */
-  --color-primary: #0d9488;
+  --color-primary: #0e7169;
   --color-primary-foreground: #ffffff;
   --color-primary-muted: #ccfbf1;
 
@@ -17,22 +17,22 @@
   --color-sidebar-foreground: #e2e8f0;
   --color-sidebar-muted: #94a3b8;
   --color-sidebar-accent: #1e293b;
-  --color-sidebar-active: #0d9488;
+  --color-sidebar-active: #0e7169;
 
   /* Neutrals */
   --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
+  --color-muted-foreground: #52627a;
   --color-border: #e2e8f0;
-  --color-ring: #0d9488;
+  --color-ring: #0e7169;
 
   /* Semantic */
-  --color-destructive: #dc2626;
+  --color-destructive: #b91c1c;
   --color-destructive-foreground: #ffffff;
-  --color-success: #059669;
+  --color-success: #047857;
   --color-success-muted: #d1fae5;
-  --color-warning: #d97706;
+  --color-warning: #92400e;
   --color-warning-muted: #fef3c7;
-  --color-info: #0284c7;
+  --color-info: #075985;
   --color-info-muted: #e0f2fe;
 
   /* Typography */

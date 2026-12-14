@@ -21,4 +21,5 @@ psql -h "$PGHOST" -U "$PGUSER" -d psa -v ON_ERROR_STOP=1 --single-transaction -f
 if [[ "${SEED_DEMO:-false}" == "true" ]]; then
   echo "Seeding demo data..."
   npm run db:seed
+  node --import tsx tests/integration/seed-draft.ts
 fi

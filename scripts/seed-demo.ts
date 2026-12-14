@@ -113,7 +113,7 @@ async function createDemo(prisma: Prisma.TransactionClient, passwordHash: string
   );
 
   const projectData = [
-    { name: "Digital Transformation", client: clients[0], budget: 400, billingModel: "TIME_AND_MATERIALS" as const },
+    { name: "Digital Transformation", client: clients[0], budget: 400, billRateOverride: 150, billingModel: "TIME_AND_MATERIALS" as const },
     { name: "ERP Integration", client: clients[0], budget: 200, billingModel: "FIXED_FEE" as const, contractAmount: 48000 },
     { name: "Cloud Migration", client: clients[1], budget: 320, billingModel: "TIME_AND_MATERIALS" as const },
     { name: "Security Audit", client: clients[1], budget: 160, billingModel: "RETAINER" as const, contractAmount: 12000 },
@@ -132,6 +132,7 @@ async function createDemo(prisma: Prisma.TransactionClient, passwordHash: string
           billingModel: p.billingModel,
           budgetHours: p.budget,
           contractAmount: "contractAmount" in p ? p.contractAmount : undefined,
+          billRateOverride: "billRateOverride" in p ? p.billRateOverride : undefined,
           startDate: subDays(new Date(), 30),
         },
       }),
@@ -263,18 +264,26 @@ async function createDemo(prisma: Prisma.TransactionClient, passwordHash: string
     ],
   });
 
+  const draftProject = projects[0];
+  const rate = draftProject.billRateOverride;
+  if (!rate) throw new Error("The example draft requires an agreed project rate");
   const approvedEntries = await prisma.timeEntry.findMany({
-    where: { organizationId: org.id, status: "APPROVED", billingStatus: "UNBILLED" },
+    where: {
+      organizationId: org.id,
+      projectId: draftProject.id,
+      status: "APPROVED",
+      billable: true,
+      billingStatus: "UNBILLED",
+      invoiceLine: { is: null },
+    },
+    orderBy: [{ entryDate: "asc" }, { user: { email: "asc" } }],
     take: 5,
     include: { user: true, task: true },
   });
 
   if (approvedEntries.length > 0) {
-    let subtotal = 0;
     const lines = approvedEntries.map((e) => {
-      const rate = 150;
-      const amount = Number(e.hours) * rate;
-      subtotal += amount;
+      const amount = e.hours.mul(rate);
       return {
         organizationId: org.id,
         timeEntryId: e.id,
@@ -288,22 +297,18 @@ async function createDemo(prisma: Prisma.TransactionClient, passwordHash: string
     const invoice = await prisma.invoice.create({
       data: {
         organizationId: org.id,
-        projectId: projects[0].id,
-        clientId: clients[0].id,
+        projectId: draftProject.id,
+        clientId: draftProject.clientId,
         invoiceNumber: "INV-00001",
         status: "DRAFT",
         issueDate: new Date(),
         dueDate: subDays(new Date(), -30),
-        subtotal,
+        subtotal: lines.map((line) => line.amount).reduce((sum, amount) => sum.add(amount)),
         lines: { create: lines },
       },
     });
 
-    await prisma.timeEntry.updateMany({
-      where: { id: { in: approvedEntries.map((e) => e.id) } },
-      data: { billingStatus: "INVOICED" },
-    });
-
+    // The invoice lines reserve the work. Hours stay unbilled until issue.
     console.log(`Created draft invoice ${invoice.invoiceNumber}`);
   }
 

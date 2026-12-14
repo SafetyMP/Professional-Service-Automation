@@ -140,10 +140,10 @@ export default async function InvoicesPage({
           description="Generate a draft invoice from approved time, expenses, or contract billing."
         />
       ) : (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {invoices.map((inv) => (
             <Card key={inv.id} className="transition-shadow hover:shadow-[var(--shadow-elevated)]">
-              <CardContent className="flex items-center justify-between gap-4 py-4">
+              <CardContent className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <div className="min-w-0">
                   <Link
                     href={`/invoices/${inv.id}`}
@@ -155,7 +155,7 @@ export default async function InvoicesPage({
                     {inv.project.name} — {inv.project.client.name}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-4 text-right">
+                <div className="flex shrink-0 items-center justify-between gap-4 text-right">
                   <p className="tabular-nums font-semibold">${formatCurrency(Number(inv.subtotal))}</p>
                   <Badge variant={inv.status === "PAID" ? "success" : inv.status === "DRAFT" ? "warning" : "default"}>
                     {inv.status}

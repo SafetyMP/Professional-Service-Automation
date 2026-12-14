@@ -73,6 +73,52 @@ function ReferenceCheck({ plan }: { plan: Plan }) {
   </section>;
 }
 
+function ReviewTiming({ capacity, amounts }: { capacity: number; amounts: number[] }) {
+  return <details className="rp-timing">
+    <summary>What would each lead see alone?</summary>
+    <p>Each lead starts with the same {usd(capacity)} after the issued invoice.
+      Checking drafts separately leaves the other team’s request out.</p>
+    <dl>
+      {warehouse.drafts.map((draft, index) => {
+        const difference = capacity - amounts[index];
+        return <div key={draft.id}>
+          <dt>{draft.owner} alone</dt>
+          <dd>{usd(Math.abs(difference))} {difference < 0 ? "over" : "left"}</dd>
+        </div>;
+      })}
+    </dl>
+    <p>Finance counts both against one approval. The two balances above cannot be added.</p>
+  </details>;
+}
+
+// A single dollar of spare capacity on Jo’s work cannot substantiate a dollar
+// of unconfirmed work on Sam’s. Compare the two directions before netting.
+function ControllerReview({ plan }: { plan: Plan }) {
+  const rows = [
+    { name: "Bill both drafts", amounts: original },
+    { name: "Bill nothing", amounts: [0, 0] },
+    { name: "Your proposal", amounts: plan.lines.map(line => line.proposedCents) },
+  ];
+  return <section className="rp-reference rp-review" aria-labelledby="controller-review">
+    <h3 id="controller-review">What does the shared review change?</h3>
+    <p>Compare what each choice would put on the bill with the work each lead confirmed. One team’s unused approval cannot cover the other team’s extra charge.</p>
+    <table>
+      <thead><tr><th scope="col">Friday’s choice</th><th scope="col">Unsupported charges</th><th scope="col">Accepted work deferred</th></tr></thead>
+      <tbody>{rows.map(({ name, amounts }) => {
+        const differences = amounts.map((amount, i) => amount - confirmed[i].cents);
+        return <tr key={name}>
+          <th scope="row">{name}</th>
+          <td>{usd(differences.reduce((sum, n) => sum + Math.max(0, n), 0))}</td>
+          <td>{usd(differences.reduce((sum, n) => sum + Math.max(0, -n), 0))}</td>
+        </tr>;
+      })}</tbody>
+    </table>
+    <p><strong>Should the controller change Friday close?</strong> Replay the same corrections with the usual spreadsheet and with a joint review before billing.
+      Compare disputed charges, accepted work delayed and minutes to agree. Keep the spreadsheet if it catches the same issues with less effort.</p>
+    <a href="https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/psa.md" target="_blank" rel="noopener noreferrer">SafetyMP · Why two project leads need one view of the client’s approval ↗</a>
+  </section>;
+}
+
 function FinanceMemo({ plan, scopeChecked, onCheck, onMatch }: {
   plan: Plan; scopeChecked: boolean; onCheck: () => void; onMatch: () => void;
 }) {
@@ -117,6 +163,7 @@ function FinanceMemo({ plan, scopeChecked, onCheck, onMatch }: {
       </>}
     </div>
     {action === "replaced" && plan.proposedCents > 0 && <ReferenceCheck plan={plan} />}
+    {scopeChecked && <ControllerReview plan={plan} />}
   </section>;
 }
 
@@ -149,10 +196,10 @@ export function RebillPlan({ queueHref, split }: { queueHref: string; split?: st
     <header data-case-opening="psa">
       <p className="rp-kicker">Warehouse redesign &nbsp; / &nbsp; WD-14 &nbsp; / &nbsp; Simulation</p>
       <h1>Two teams want to bill {usd(row.reservedCents)}.</h1>
-      <p>You’re the project accountant. Help the project leads and Finance agree on one bill before the client has to dispute it.
+      <p>Jo and Sam draft separately against one client approval. You’re the project accountant.
         {revised ? <> The client cut sign-off from <s>50%</s> to <ins>35%</ins> of {usd(row.contractCents)}.
           With {usd(row.netIssuedCents)} already billed, <strong>only {usd(headroom)} remains.</strong></>
-          : <> The client signed off on half the {usd(row.contractCents)} contract. Both drafts fit, but a new client message just arrived.</>}</p>
+          : <> If Finance first compares their requests after billing, the client may have to challenge the bill. <strong>Check them together before Friday’s invoices go out.</strong></>}</p>
     </header>
     <div className="rp-desk">
       <section className="rp-edit" aria-labelledby="rp-requests">
@@ -185,7 +232,7 @@ export function RebillPlan({ queueHref, split }: { queueHref: string; split?: st
         <div className="rp-kicker" id="rp-tally">Finance check · {approval.currentRevision} · {revised ? "10:00" : "08:00"} UTC</div>
         <div role="status" aria-atomic="true">
           <h2>{outcome}</h2>
-          <p>{!revised ? "Both drafts fit under the 50% approval. Check the new message before issuing either one."
+          <p>{!revised ? "The client accepted 50% of the $60,000 contract. Both drafts fit. A new message just arrived from the client."
             : over ? "Hold both drafts. Jo and Sam must defer " + usd(-gap) + " more between them."
             : mismatch ? "The total fits, but " + mismatch.owner + " exceeds the confirmed scope. Revise that amount before handoff."
             : gap ? "Finance could still propose " + usd(gap) + " of accepted work in this cycle."
@@ -209,6 +256,7 @@ export function RebillPlan({ queueHref, split }: { queueHref: string; split?: st
           <button className="rp-toggle" onClick={reset}>Reset to A2</button>
           <a href="#finance">{over ? "Check the hold" : "Review Finance memo"} ↓</a>
         </div>}
+        <ReviewTiming capacity={capacity} amounts={amounts} />
       </section>
     </div>
     <div id="finance">

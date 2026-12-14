@@ -130,3 +130,20 @@
   .rp nav > span { width: 100%; }
   .rp .rp-tech-link { margin: 6px 0; }
 }
+
+.rp-timing { margin-top: 14px; }
+.rp-timing summary { color: var(--brand); cursor: pointer; font-weight: 600; padding-block: 6px; }
+.rp-timing p { margin: 6px 0 12px; font-size: 15px; }
+.rp-timing dl { margin-bottom: 12px; }
+.rp-timing dd { padding-left: 10px; }
+.rp .rp-timing dl div:nth-child(2) dd { color: var(--ink); }
+.rp-review table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; }
+.rp-review :is(th,td) { text-align: right; border-bottom: 1px solid var(--rule); padding: 8px; }
+.rp-review th:first-child { text-align: left; }
+.rp-review td { font-family: var(--numbers); }
+.rp-review tbody tr:last-child { background: #f8f5f1; font-weight: bold; }
+.rp-review a { display: inline-block; margin-top: 12px; }
+@media (max-width: 520px) {
+  .rp-review table { font-size: 13px; table-layout: fixed; }
+  .rp-review :is(th,td) { padding: 6px 2px; overflow-wrap: anywhere; }
+}

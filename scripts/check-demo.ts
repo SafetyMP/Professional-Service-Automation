@@ -17,7 +17,11 @@ async function checkDemo() {
       const status = page.getByRole("status");
       await page.goto(site);
       await expect(status).toContainText("$2,000 available");
+      await page.getByText("What would each lead see alone?").click();
+      await expect(page.locator(".rp-timing")).toContainText("$6,000 left");
       await button("Read the client correction").click();
+      await expect(page.locator(".rp-timing")).toContainText("$3,000 over");
+      await page.getByText("What would each lead see alone?").click();
       await expect(status).toContainText("$7,000 over");
       await button("Split $3,000").click();
       await button("Ask Jo and Sam").click();
@@ -25,7 +29,11 @@ async function checkDemo() {
       await expect(memo).toContainText("Sam Reed requested more");
       await expect(status).toContainText("Scope mismatch");
       await expect(memo).toContainText("$100 above confirmed work");
+      const impact = page.getByRole("row", { name: /Your proposal/ }).getByRole("cell");
+      await expect(impact).toHaveText(["$100", "$100"]);
       await button("Match confirmed work").click();
+      await expect(impact).toHaveText(["$0", "$0"]);
+      await expect(link(/SafetyMP · Why two project leads/)).toHaveAttribute("target", "_blank");
       await button("Preview replacement").click();
       await expect(memo).toContainText("commitments to $21,000");
       await button("Copy draft").click();

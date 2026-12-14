@@ -1,12 +1,14 @@
 # Professional Service Automation
 
-Project leads confirm what a consulting client accepted. Finance checks both teams’ requests against that approval before sending the bill. This gives the firm a chance to resolve competing claims before a client disputes an invoice. The review accounts for issued invoices, pending and posted credits, open drafts and the sign-off each project lead used.
+Two project leads prepare invoices separately against the same client approval. If Finance first compares their requests after billing, the client may be the one who catches a duplicate claim. Friday close lets both leads reconcile the bill with Finance before it goes out, while there’s still time to bill the work the client accepted.
 
 **[Try Friday close](https://safetymp.github.io/Professional-Service-Automation/)** · [Documentation](docs/README.md) · [Set up the app](docs/engineering/development.md#local-setup)
 
+[SafetyMP · Why two project leads need one view of the client’s approval](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/psa.md)
+
 ## What can we bill this cycle?
 
-Two teams want to bill $10,000. Both drafts fit until the client calls. Read the correction, remove one reservation at a time, then negotiate a replacement. In the on-screen Finance memo, ask the project leads which work the client accepted. Compare holding the drafts with replacing them.
+Two teams want to bill $10,000. Both drafts fit until the client calls. Read the correction, remove one reservation at a time, then negotiate a replacement. In the on-screen Finance memo, ask the project leads which work the client accepted. Compare holding the drafts with replacing them. The controller can see both unsupported charges and accepted work left out of the bill.
 
 **Technical** lets you test a different sign-off against your plan. Restore the approval to resume the same decision. The figures are fictional and no invoices change.
 

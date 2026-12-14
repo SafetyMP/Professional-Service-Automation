@@ -1,6 +1,6 @@
 Synthetic project accounting cases. Open index.html in a browser.
 Register and build instructions: https://github.com/SafetyMP/Professional-Service-Automation/blob/main/docs/guides/exception-queue.md
-friday.html preserves this earlier standalone exercise:
+friday.html adds a return link to the standalone technical appendix:
 Professional-Service-Automation review preview
 
 Open index.html in a browser with JavaScript enabled. Case decisions use synthetic records and run locally. Links to the public source and reference documents require internet access.

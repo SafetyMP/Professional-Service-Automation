@@ -18,7 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { FormField } from "@/components/ui/input";
-import { createClientAction, archiveClientAction } from "@/app/actions";
+import { createClientAction, archiveClientAction, updateClientAction } from "@/app/actions";
 import { hasMinRole } from "@/lib/auth/rbac";
 
 export default async function ClientsPage() {
@@ -32,7 +32,7 @@ export default async function ClientsPage() {
   const canManage = hasMinRole(session.user.role, "MANAGER");
 
   return (
-    <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
+    <AppShell orgName={org?.name ?? session.user.organizationSlug} userName={session.user.name} userRole={session.user.role}>
       <PageHeader
         title="Clients"
         description="Manage client accounts and contact information."
@@ -83,7 +83,26 @@ export default async function ClientsPage() {
               <TableBody>
                 {clients.map((c) => (
                   <TableRow key={c.id}>
-                    <TableCell className="font-medium">{c.name}</TableCell>
+                    <TableCell className="font-medium">
+                      {c.name}
+                      {canManage && <details className="mt-1">
+                        <summary className="cursor-pointer py-1 text-teal-800 underline">Edit contact</summary>
+                        <form action={updateClientAction} className="my-2 grid min-w-52 gap-2">
+                          <input type="hidden" name="id" value={c.id} />
+                          <FormField label="Client name" htmlFor={`name-${c.id}`}>
+                            <Input id={`name-${c.id}`} name="name" defaultValue={c.name} required />
+                          </FormField>
+                          <FormField label="Contact email" htmlFor={`email-${c.id}`}>
+                            <Input id={`email-${c.id}`} name="email" type="email" defaultValue={c.email ?? ""} />
+                          </FormField>
+                          <FormField label="Contact phone" htmlFor={`phone-${c.id}`}>
+                            <Input id={`phone-${c.id}`} name="phone" defaultValue={c.phone ?? ""} />
+                          </FormField>
+                          <p className="text-xs">Blank email and phone fields keep the existing values.</p>
+                          <Button type="submit" size="sm">Update contact</Button>
+                        </form>
+                      </details>}
+                    </TableCell>
                     <TableCell className="text-[var(--color-muted-foreground)]">
                       {c.email ?? "—"}
                     </TableCell>

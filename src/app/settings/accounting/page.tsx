@@ -44,7 +44,7 @@ export default async function AccountingSettingsPage({
   const quickbooksReady = isQuickBooksConfigured();
 
   return (
-    <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
+    <AppShell orgName={org?.name ?? session.user.organizationSlug} userName={session.user.name} userRole={session.user.role}>
       <PageHeader
         title="Accounting Settings"
         description="Chart of accounts for journal exports and accounting system integrations."

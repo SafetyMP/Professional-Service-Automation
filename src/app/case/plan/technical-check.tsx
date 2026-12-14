@@ -4,6 +4,7 @@ import { useState } from "react";
 import { reviewRegister } from "@/lib/billing/review-register";
 import { billingRepo, billingSource } from "../billing-source";
 import register from "../queue/register.json";
+import { practice } from "./practice";
 
 const warehouse = register.orders[0];
 const price = new Intl.NumberFormat("en-US", { currency: "USD", style: "currency" });
@@ -25,6 +26,7 @@ export function TechnicalCheck({ revised, amounts }: { revised: boolean; amounts
   }] });
   return <details id="technical-title" className="rp-memo rp-technical">
     <summary>Technical · Register calculation</summary>
+    <a href="#practice" className="rp-explore-link">Explore all {practice.length} application areas ↓</a>
     <h2>Test the approval boundary</h2>
     <p>{revised ? "After the client call." : "Before the call, at 08:00."} Replay the current amounts as replacement drafts under {current.id}. Move the approval by one basis point
       (0.01 percentage points) to see where the plan stops fitting. This test leaves the worksheet unchanged.</p>
@@ -67,9 +69,52 @@ export function TechnicalCheck({ revised, amounts }: { revised: boolean; amounts
       <p><strong>Connected app only.</strong> <Source file="lib/billing/service.ts#L422-L490" label="generateContractDraftInvoice" /> reads
         stored invoice totals before creating a draft. This replay makes no database writes and cannot verify delivery or payment.</p>
     </section>
+    <PracticeExplorer />
     <a href="#worksheet" onClick={event => {
       setBps(current.acceptedBps);
       event.currentTarget.closest("details")?.removeAttribute("open");
     }}>Restore approval and return to the plan ↑</a>
   </details>;
+}
+
+function PracticeExplorer() {
+  const [index, setIndex] = useState(0);
+  const [choice, setChoice] = useState(0);
+  const area = practice[index];
+  const result = area.examples[choice][1];
+  const selectArea = (next: number) => {
+    setIndex((next + practice.length) % practice.length);
+    setChoice(0);
+  };
+  return <section id="practice" tabIndex={-1} aria-labelledby="practice-title">
+    <div className="rp-practice-nav">
+      <h2 id="practice-title">Explore the application</h2>
+      <label htmlFor="practice-area">Area {index + 1} of {practice.length}</label>
+      <select id="practice-area" value={index} onChange={event => selectArea(Number(event.target.value))}>
+        {practice.map(({ title }, i) => <option key={title} value={i}>{title}</option>)}
+      </select>
+      <div className="rp-options">
+        <button onClick={() => selectArea(index - 1)}>← Previous area</button>
+        <button onClick={() => selectArea(index + 1)}>Next area →</button>
+      </div>
+      <p>Independent examples use fictional data. Your approval and Friday plan stay unchanged.</p>
+    </div>
+    <div className="rp-practice-case">
+      <span className="rp-kicker">{typeof result === "function" ? "Rule running in this browser" : "Illustration only · Connected app"}</span>
+      <h3 aria-live="polite">{area.question}</h3>
+      <p>{area.overview}</p>
+      <div className="rp-options" role="group" aria-label="Compare examples">
+        {area.examples.map(([label], i) => <button type="button" key={label}
+          aria-pressed={choice === i} onClick={() => setChoice(i)}>{label}</button>)}
+      </div>
+      <div aria-live="polite" className="rp-practice-result">{typeof result === "function" ? result() : result}</div>
+      <p><strong>Verify locally. </strong>{area.verify}</p>
+      <div className="rp-evidence"><strong>Code</strong>
+        {area.code.map(([label, file]) => <Source key={file} file={file} label={label} />)}
+      </div>
+      <div className="rp-evidence"><strong>Checks</strong>
+        {area.checks.map(([label, file]) => <Source key={file} file={file} label={label} />)}
+      </div>
+    </div>
+  </section>;
 }

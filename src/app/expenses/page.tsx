@@ -69,7 +69,7 @@ export default async function ExpensesPage({
   const canManage = hasMinRole(session.user.role, "MANAGER");
 
   return (
-    <AppShell orgName={org?.name ?? ""} userName={session.user.name} userRole={session.user.role}>
+    <AppShell orgName={org?.name ?? session.user.organizationSlug} userName={session.user.name} userRole={session.user.role}>
       <PageHeader
         title="Expenses"
         description="Submit reimbursable costs with categories and receipts. Managers can bulk-approve submitted expenses."
@@ -274,7 +274,7 @@ export default async function ExpensesPage({
       </Card>
 
       {pending.length > 0 && (
-        <Card>
+        <Card id="approvals" className="scroll-mt-20">
           <CardHeader className="flex flex-row items-center justify-between gap-4">
             <CardTitle>Pending Expense Approvals</CardTitle>
             <form action={bulkApproveExpensesAction}>

@@ -23,5 +23,9 @@ test.describe("smoke", () => {
 
     await page.goto("/invoices");
     await expect(page.getByRole("heading", { name: "Invoices" })).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByRole("link", { name: "INV-00001" })).toBeVisible();
+    const overflow = await page.getByRole("main").evaluate(main => main.scrollWidth - main.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 });

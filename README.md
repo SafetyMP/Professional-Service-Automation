@@ -1,36 +1,39 @@
 # Professional Service Automation
 
-A client changes the amount it will accept one hour before two consulting teams send their bills. You run Finance. Can you keep a disputed charge off the client’s desk without making accepted work wait another cycle?
+A TypeScript and Next.js application for project accounting at consulting firms. It tracks approved time and expenses, generates draft invoices for four billing models and reports project margins. Prisma connects the application to PostgreSQL.
 
-**[Try Friday close](https://safetymp.github.io/Professional-Service-Automation/)** · [Documentation](docs/README.md) · [Set up the app](docs/engineering/development.md#local-setup)
+**[Business demo · Friday close](https://safetymp.github.io/Professional-Service-Automation/)**
 
-[SafetyMP · Why two project leads need one view of the client’s approval](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/psa.md)
-
-## What can we bill this cycle?
-
-Send both drafts and the client disputes $7,000. Hold them both and $3,000 of accepted work waits until next cycle. Choose **Review together** to try a different process. Friday close checks both drafts against one approval. The two project leads then find a $100 mistake that a check of the total alone would miss.
-
-Match the work to the signed order and see the bill the client would receive. Then compare this joint review with the checks your team already makes. A better spreadsheet may be enough.
-
-**Technical** lets you test a different sign-off against your plan. Restore the approval to resume the same decision. The figures are fictional and no invoices change.
-
-[![Friday close asks Finance whether to bill, hold or bring both teams together before invoicing.](docs/images/friday-close.png)](https://safetymp.github.io/Professional-Service-Automation/)
+Try a client’s last-minute change to a shared billing limit. The browser simulation uses fictional records and cannot change invoices. The full application requires sign-in and a database.
 
 ## Quick start
 
-Run the same proposal locally with Node.js 22 and npm 10.9.2. This example needs no database.
+Run the read-only register planner and its tests with Node.js 22 and npm 10.9.2. This path requires no database.
 
 ```sh
 npm ci
 npm run --silent review:register -- src/app/case/queue/register.json --plan WD-14 A3 D-042=180000 D-043=120000
+npm test -- tests/review-register.test.ts tests/rebill-plan.test.ts
 ```
 
-Expect `proposedCents` of 300000 and `overCents` of 0. Owners still need to confirm scope. [Review your own file](docs/guides/rebilling.md) or [check the credit case](https://safetymp.github.io/Professional-Service-Automation/?order=RD-07).
+The two replacements total $3,000 (`proposedCents: 300000`) and fit the revised approval (`overCents: 0`). The owners still need to confirm the scope of each line. [Review a local register](docs/guides/rebilling.md#check-a-local-file).
 
-The [connected app](docs/engineering/development.md) also tracks approved time, work in progress, invoices and project margin. Use a disposable database and the guarded setup instructions. **`npm run db:seed` resets data.** Read [accounting configuration](docs/engineering/deploy.md#optional-accounting-integrations) before connecting a provider.
+## Run the application
 
-## Verify or contribute
+Follow [local setup](docs/engineering/development.md#local-setup) to configure secrets, start PostgreSQL with Docker Compose, apply migrations and security policies, and seed a disposable database. **`npm run db:seed` resets data.** Start Next.js with `npm run dev -- -p 3005` and open [the local sign-in page](http://localhost:3005/login).
 
-Run `./scripts/verify.sh` for lint, types, unit tests, module boundaries and Prisma validation. [Billing checks](formal/README.md) explain what Lean covers. [CI](.github/workflows/ci.yml) also exercises PostgreSQL and the browser.
+## Code map
 
-[Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Apache 2.0](LICENSE) · [SafetyMP](https://github.com/SafetyMP/SafetyMP)
+| Task | Entry points |
+| --- | --- |
+| Generate a draft | [Server action](src/app/actions.ts) checks the user’s role and calls [`generateDraftInvoice`](lib/billing/service.ts) for time and materials, fixed fees, retainers or milestones. |
+| Trace a billing limit | [Invoice totals](lib/billing/realization.ts) separate draft reservations from issued amounts. [Contract billing](lib/billing/contract-billing.ts) checks remaining capacity. |
+| Check project margins | [Reporting service](lib/reporting/service.ts) computes profitability by project and person. |
+| Inspect tenant isolation | [`withOrgContext`](lib/tenancy/with-org-context.ts) sets the organization for a Prisma transaction. [PostgreSQL policies](prisma/rls.sql) enforce row access. |
+| Replay a snapshot | The [CLI](scripts/review-register.ts) calls [`reviewRegister` and `planRebill`](lib/billing/review-register.ts) on a local JSON file. |
+
+## Verify and contribute
+
+Run `./scripts/verify.sh` for a clean install, lint, type checks, unit tests, module boundaries, Prisma validation and the threat model check. Run `npm run verify:lean` for [formal billing checks](formal/README.md). [CI](.github/workflows/ci.yml) also tests PostgreSQL and browser workflows.
+
+[Documentation](docs/README.md) · [Accounting integrations](docs/engineering/deploy.md#optional-accounting-integrations) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Apache 2.0](LICENSE)

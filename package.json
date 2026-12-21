@@ -83,7 +83,7 @@
     "esbuild": "0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
-    "fast-check": "3.23.2",
+    "fast-check": "5.0.1",
     "gifenc": "^1.0.3",
     "playwright": "^1.63.0",
     "pngjs": "^7.0.0",
